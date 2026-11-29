@@ -12,6 +12,7 @@ import './farmscreens.js';
 import './storyscreens.js';
 import './worldscreens.js';
 import { audio } from './audio.js';
+import { probeAssets } from './aset.js';
 
 const loadStart = performance.now();
 const TIPS = ['Pakan mahal menaikkan peluang hewan langka.', 'Ketuk lahan yang bertanda seru untuk panen.', 'Layani cepat, tip lebih besar.', 'Pet yang dipasang mengikutimu dan memberi buff.', 'Cubit layar untuk zoom peta.', 'Kolektor membayar penuh untuk hewan langka.'];
@@ -33,6 +34,9 @@ function finishLoading() {
 }
 
 async function boot() {
+  // Pastikan daftar aset gambar sudah dikenali sebelum antarmuka dibangun (maksimal 2,5 detik).
+  await Promise.race([probeAssets(), new Promise((r) => setTimeout(r, 2500))]);
+
   const saves = new SaveManager();
   let engine;
   let restored = null;

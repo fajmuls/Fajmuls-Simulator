@@ -3,6 +3,14 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   base: './',
+  // Kulit gambar: file di src/ yang mengimpor './art.svg.js' atau './art.world.js' menerima versi yang memakai
+  // gambar kustom (art.skin.js, art.skinworld.js). File di src/game/ (tekstur Phaser) tetap memakai versi asli.
+  resolve: {
+    alias: [
+      { find: /^\.\/art\.svg\.js$/, replacement: '/src/art.skin.js' },
+      { find: /^\.\/art\.world\.js$/, replacement: '/src/art.skinworld.js' },
+    ],
+  },
   plugins: [
     VitePWA({
       registerType: 'prompt',
