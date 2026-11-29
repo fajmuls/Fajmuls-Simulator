@@ -9,10 +9,11 @@ import { HABITATS, HAB_LEVEL_CAPS, PET_KINDS, habZone, getHabitat } from '../cor
 import { habSVG, habKey } from '../art.habs.js';
 import { svgUri } from '../art.svg.js';
 import { NEW_PET_KINDS, petArtVector } from '../pets.js';
-import { ASET_BASE, probeAssets } from '../aset.js';
+import { assetUrl, probeAssets } from '../aset.js';
 import { audio } from '../audio.js';
 import { UI } from '../ui.js';
 import '../audiopatch.js';
+import '../asetimport.js';
 import '../gachascreens.js';
 import '../rpgscreens.js';
 
@@ -50,8 +51,8 @@ WorldScene.prototype.preload = function preload() {
     for (let lv = 1; lv <= HAB_LEVEL_CAPS.length; lv++) this.load.svg(habKey(h.id, lv), svgUri(habSVG(h.id, lv)), { scale: 2 });
   }
   // Atlas pet kustom (opsional): bila file tidak ada, pemuatan gagal diam-diam dan gambar vektor tetap dipakai.
-  this.load.image('a_pet', `${ASET_BASE}atlas_pet.webp`);
-  this.load.json('a_atlas', `${ASET_BASE}atlas.json`);
+  this.load.image('a_pet', assetUrl('atlas_pet.webp'));
+  this.load.json('a_atlas', assetUrl('atlas.json'));
   this.load.once('complete', () => swapPetTextures(this));
 };
 

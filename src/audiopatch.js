@@ -1,8 +1,7 @@
-// Suara dan musik dari berkas MP3 buatan pengguna (/aset/audio/). Menggantikan suara sintetis di audio.js.
-// Bila berkasnya belum ada (belum diunggah), suara sintetis lama tetap dipakai sebagai cadangan.
+// Suara dan musik dari berkas MP3 buatan pengguna (server /aset/audio/ atau paket yang dipasang dalam game).
+// Menggantikan suara sintetis di audio.js. Bila berkasnya belum ada, suara sintetis lama dipakai sebagai cadangan.
 import { audio } from './audio.js';
-
-const BASE = '/aset/audio/';
+import { probeAssets, assetUrl, hasPack, hasFile } from './aset.js';
 
 // nama suara di game -> berkas
 const SFX = {
@@ -22,7 +21,7 @@ const bgmEls = {};
 const sfxEls = {};
 
 const el = (map, name, loop) => {
-  if (!map[name]) { const a = new Audio(`${BASE}${name}.mp3`); a.preload = 'auto'; a.loop = !!loop; map[name] = a; }
+  if (!map[name]) { const a = new Audio(assetUrl(`audio/${name}.mp3`)); a.preload = 'auto'; a.loop = !!loop; map[name] = a; }
   return map[name];
 };
 
@@ -73,11 +72,17 @@ audio.applyVolumes = function applyVolumes() { vol0(); applyBgm(); };
 
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', applyBgm);
 
-if (typeof fetch !== 'undefined') {
-  fetch(`${BASE}SFX_Klik.mp3`, { method: 'HEAD' })
-    .then((r) => { avail = r.ok && /audio/.test(r.headers.get('content-type') || ''); })
-    .catch(() => { avail = false; })
-    .then(() => {
-      if (avail) { audio.stopMusic(); applyBgm(); } else if (unlocked) start0();
-    });
-} else avail = false;
+// Cek ketersediaan setelah daftar aset dikenali: paket terpasang, atau berkas di server.
+probeAssets()
+  .then(async () => {
+    if (hasPack()) return hasFile('audio/SFX_Klik.mp3');
+    try {
+      const r = await fetch(assetUrl('audio/SFX_Klik.mp3'), { method: 'HEAD' });
+      return r.ok && /audio/.test(r.headers.get('content-type') || '');
+    } catch { return false; }
+  })
+  .catch(() => false)
+  .then((v) => {
+    avail = !!v;
+    if (avail) { audio.stopMusic(); applyBgm(); } else if (unlocked) start0();
+  });
