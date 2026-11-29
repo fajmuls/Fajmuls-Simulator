@@ -133,7 +133,7 @@ export const SKILLS = [
   { id: 'tim_cepat', branch: 'logistik', tier: 2, name: 'Tim Sigap', max: 3, req: 'tim', desc: 'Semua karyawan bekerja 15% lebih cepat per rank.' },
   { id: 'tim_besar', branch: 'logistik', tier: 3, name: 'Manajer Senior', max: 3, req: 'tim_cepat', desc: 'Tambah 1 slot karyawan per rank.' },
   { id: 'pagar', branch: 'logistik', tier: 2, name: 'Pagar Kuat', max: 3, req: 'tim', desc: 'Peluang pencuri datang turun 25% per rank.' },
-  { id: 'insting', branch: 'logistik', tier: 3, name: 'Insting Pasar', max: 1, req: 'pagar', desc: 'Lihat perkiraan harga grosir dan event besok.' },
+  { id: 'insting', branch: 'logistik', tier: 3, name: 'Insting Pasar', max: 1, req: 'pagar', desc: 'Lihat event 2 sampai 4 hari ke depan (di kartu Event).' },
   // Peternakan & Pet
   { id: 'breeder', branch: 'peternakan', tier: 1, name: 'Pengembang Biak', max: 1, req: null, desc: 'Buka kandang breeding (1 slot).' },
   { id: 'kandang_besar', branch: 'peternakan', tier: 2, name: 'Kandang Luas', max: 3, req: 'breeder', desc: 'Slot breeding +1 per rank.' },

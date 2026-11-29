@@ -79,6 +79,25 @@ export function validateState(s) {
   if (!ex || !Array.isArray(ex.active) || ex.active.some((x) => !Number.isInteger(x.backDay) || !s.crew?.hired?.some((m) => m.uid === x.crewUid))) p.push('Data ekspedisi rusak');
   const pg = s.prestige;
   if (!pg || !nonNeg(pg.points) || !pg.spent || typeof pg.spent !== 'object') p.push('Data prestise rusak');
+  if (s.gear !== undefined) {
+    const g = s.gear;
+    if (!g || typeof g.owned !== 'object' || typeof g.equipped !== 'object' || !g.mats || typeof g.mats !== 'object') p.push('Data perlengkapan rusak');
+    else {
+      for (const [k, v] of Object.entries(g.owned)) if (!isInt(v) || v < 1) p.push(`Level barang ${k} tidak valid`);
+      for (const [k, v] of Object.entries(g.mats)) if (!nonNeg(v)) p.push(`Bahan ${k} tidak valid`);
+    }
+  }
+  if (s.rpg !== undefined && (!s.rpg || typeof s.rpg !== 'object' || (s.rpg.energy !== undefined && !Number.isFinite(s.rpg.energy)))) p.push('Data Petualangan rusak');
+  if (s.meta !== undefined) {
+    const mt = s.meta;
+    if (!mt || typeof mt !== 'object') p.push('Data hadiah rusak');
+    else {
+      if (mt.login && (!isInt(mt.login.streak) || mt.login.streak < 0 || mt.login.streak > 7 || typeof mt.login.date !== 'string')) p.push('Data login rusak');
+      if (mt.weekly && (!Array.isArray(mt.weekly.goals) || mt.weekly.goals.some((g) => !nonNeg(g.have) || !nonNeg(g.need) || !nonNeg(g.reward)))) p.push('Tantangan mingguan rusak');
+      if (mt.cityQ && typeof mt.cityQ !== 'object') p.push('Misi kota rusak');
+      if (mt.exped && (typeof mt.exped.found !== 'object' || typeof mt.exped.claimed !== 'object')) p.push('Koleksi ekspedisi rusak');
+    }
+  }
   if (!s.species || typeof s.species !== 'object') p.push('Spesies rusak');
   else for (const k of Object.keys(s.species)) if (!ITEMS.some((x) => x.id === k)) p.push(`Spesies ${k} tidak dikenal`);
   if (!s.restock || typeof s.restock !== 'object') p.push('Aturan restok rusak');

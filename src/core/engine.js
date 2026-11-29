@@ -14,6 +14,7 @@ import * as farm from './farm.js';
 import * as crew from './crew.js';
 import * as w2 from './world2.js';
 import * as story from './story.js';
+import * as meta from './meta.js';
 import { planRegulars, onRegularPaid, maxBondLevel, claimRegular } from './regulars.js';
 import { ensureQuests, trackQuests, claimQuest, checkAchievements, claimAchievement } from './goals.js';
 
@@ -529,6 +530,15 @@ export class GameEngine {
   buyPup(id) { return w2.buyPup(this, id); }
   prestigeGain() { return w2.prestigeGain(this); }
   canPrestige() { return w2.canPrestige(this); }
+  noteMeta(kind, data) { meta.note(this, kind, data); }
+  loginStatus(date) { return meta.loginStatus(this, date); }
+  claimLogin(date) { return meta.claimLogin(this, date); }
+  weekly() { return meta.weeklyOf(this); }
+  claimWeekly(id) { return meta.claimWeekly(this, id); }
+  cityQuests() { return meta.cityQuestList(this); }
+  claimCityQuest(c, q) { return meta.claimCityQuest(this, c, q); }
+  expedBook() { return meta.expedBook(this); }
+  claimExpedMilestone(d, m) { return meta.claimExpedMilestone(this, d, m); }
   prestigeNow() {
     const oldTotal = this.skillPointsTotal();
     const r = w2.prestigeNow(this, newState);
@@ -1384,8 +1394,10 @@ export class GameEngine {
     this.track('profit', Math.max(0, summary.net));
     summary.newAchievements = this.checkAchievements();
     w2.noteCityDay(this, t.revenue);
+    meta.note(this, 'day', { revenue: t.revenue });
     s.day += 1;
     summary.exped = w2.resolveExpeditions(this);
+    for (const x of summary.exped) meta.note(this, 'exped', x);
     s.phase = 'idle';
     this.plan = [];
     this.today = null;

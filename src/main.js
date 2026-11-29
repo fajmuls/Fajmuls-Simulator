@@ -11,6 +11,7 @@ import './screens.js';
 import './farmscreens.js';
 import './storyscreens.js';
 import './worldscreens.js';
+import './hadiahscreens.js';
 import { audio } from './audio.js';
 import { probeAssets } from './aset.js';
 
@@ -108,7 +109,7 @@ async function boot() {
       scene = s;
       ui.refreshHud();
       finishLoading();
-      setTimeout(() => { ui.startTutorial(); }, 2400);
+      setTimeout(() => { ui.startTutorial(); ui.maybeShowLogin(); }, 2400);
     },
     onSale: () => audio.play('coin'),
     onPickShelf: (cat) => ui.openPicker(cat),

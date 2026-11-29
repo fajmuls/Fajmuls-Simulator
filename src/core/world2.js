@@ -182,6 +182,7 @@ export function prestigeNow(e, newStateFn) {
   fresh.attrs = old.attrs;
   if (old.gear) fresh.gear = old.gear;
   if (old.rpg) fresh.rpg = old.rpg;
+  if (old.meta) fresh.meta = { ...old.meta, cityQ: {}, weekly: old.meta.weekly };
   fresh.story = old.story;
   fresh.ach = old.ach;
   fresh.pets = old.pets;

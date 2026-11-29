@@ -191,6 +191,7 @@ function finish(e, reason) {
   r.clears[z.id] = Math.max(r.clears[z.id] || 0, reason === 'clear' ? z.floors : run.won);
   r.last = { zone: z.id, reason, loot, lost: run.loot.length - keep, coins: got.coins + bonus, converted: got.converted, xp, ups: ups.length };
   r.run = null;
+  if (e.noteMeta) e.noteMeta('rpg', { zone: z.id, reason, won: run.won });
   return { over: true, summary: r.last };
 }
 

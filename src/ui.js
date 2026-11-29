@@ -272,6 +272,11 @@ export class UI {
         h('div', {}, h('b', { style: 'font-size:18px' }, ev.name), h('div', { class: 'sub' }, ev.desc)))),
       h('div', { class: 'card' }, h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:12px' }, svgEl(EVENT_ICONS[next.id] || EVENT_ICONS.cerah, 40),
         h('div', {}, h('div', { class: 'sub' }, 'Besok'), h('b', {}, next.name), h('div', { class: 'sub' }, next.desc)))),
+      ...(e.skillRank('insting') > 0 ? [2, 3, 4].map((n) => {
+        const f = e.eventOf(e.state.day + n);
+        return h('div', { class: 'card' }, h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:12px' }, svgEl(EVENT_ICONS[f.id] || EVENT_ICONS.cerah, 32),
+          h('div', {}, h('div', { class: 'sub' }, `Hari ke-${e.state.day + n} (Insting Pasar)`), h('b', {}, f.name))));
+      }) : [h('div', { class: 'sub' }, '🔒 Skill Insting Pasar membuka ramalan 2 sampai 4 hari ke depan.')]),
     ]);
   }
 
@@ -635,6 +640,7 @@ export class UI {
         ['bintang', 'Bintang', starsText(s.stars), () => this.openBintang(), null],
         ['skill', 'Skill', `${e.skillPointsFree()} poin · ${e.attrPointsFree()} atribut`, () => this.openSkill(), e.skillPointsFree() + e.attrPointsFree() > 0 ? e.skillPointsFree() + e.attrPointsFree() : null],
         ['aturan', 'Aturan Jual', `Gudang ${s.farm.animals.length}/${e.animalCap()}`, () => this.openAturan(), null],
+        ['hadiah', 'Hadiah', this.hadiahSummary(), () => this.openHadiah(), this.hadiahClaimable() || null],
         ['dunia', 'Dunia', `${getCity(s.cities.at).name}${s.exped.active.length ? ` · ${s.exped.active.length} ekspedisi` : ''}`, () => this.openDunia(), null],
         ['upgrade', 'Upgrade', `Toko Lv ${s.shopLevel}`, () => this.openUpgrade(), null],
         ['ramuan', 'Ramuan', s.stars >= 2 ? `${Object.keys(s.buffs).length} aktif` : 'butuh ★2', () => this.openRamuan(), null],
