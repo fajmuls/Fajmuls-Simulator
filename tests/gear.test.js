@@ -50,6 +50,7 @@ describe('perlengkapan', () => {
     const e = mk();
     gear.ensureGear(e);
     gear.buyGear(e, 'tas_ajaib'); gear.equipGear(e, 'tas_ajaib');
+    credit(e.state.ledger, e.state.day, 'reward', 50_000_000, 'modal tes');
     gear.buyMat(e, 'logam', 200);
     for (let i = 1; i < gear.MAX_GEAR_LV; i++) gear.upgradeGear(e, 'tas_ajaib');
     expect(gear.gearLevel(e, 'tas_ajaib')).toBe(10);
@@ -67,7 +68,7 @@ describe('perlengkapan', () => {
     expect(e.state.gear.refunded).toBe(perkCost);
     expect(e.state.attrs).toEqual({ dagang: 0, karisma: 0, tangkas: 0, hoki: 0 });
     expect(e.state.skills.juragan).toBe(2); // skill pohon tidak disentuh
-    expect(e.state.skills.tawar).toBeUndefined();
+    expect(e.state.skills.tawar || 0).toBeLessThan(3); // tidak lagi dari poin; hanya dari barang pemula
     expect(e.skillPointsFree()).toBe(e.skillPointsTotal() - e.skillPointsSpent());
     expect(e.skillPointsTotal()).toBeGreaterThanOrEqual(perkCost);
     expect(typeof totalBefore).toBe('function');

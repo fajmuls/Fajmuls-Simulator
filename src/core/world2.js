@@ -1,7 +1,7 @@
 // v12: kota/cabang, ekspedisi karyawan, dan prestise (musim baru). Semua fungsi menerima engine `e`.
 import { credit, debit } from './ledger.js';
 import { mulberry32, hashSeed } from './rng.js';
-import { getStaff, START_CASH } from './catalog.js';
+import { getStaff, START_CASH, PERKS } from './catalog.js';
 import * as farm from './farm.js';
 
 // ---------- Kota (cabang) ----------
@@ -132,7 +132,7 @@ export function resolveExpeditions(e) {
 }
 
 // ---------- Prestise ----------
-export const PRESTIGE_MIN_STARS = 3;
+export const PRESTIGE_MIN_STARS = 5;
 export const PUPS = [
   { id: 'pgold', name: 'Lidah Emas Abadi', icon: '💰', max: 10, per: 0.05, unit: '% bayaran pelanggan', desc: '+5% bayaran pelanggan tiap rank.' },
   { id: 'pcust', name: 'Nama Besar', icon: '📣', max: 10, per: 0.03, unit: '% pelanggan', desc: '+3% jumlah pelanggan tiap rank.' },
@@ -147,7 +147,8 @@ export const pupCost = (rank) => 2 + rank;
 export function prestigeGain(e) {
   const s = e.state;
   const rev = s.stats.revenue || 0;
-  return Math.max(0, Math.floor(Math.sqrt(rev / 100000)) + 3 * (s.stars - 1) + Math.floor(s.day / 25));
+  // Didominasi omzet (akar) dan lama bermain supaya reset terlalu dini tidak lebih untung daripada bermain lebih lama.
+  return Math.max(0, Math.floor(3 * Math.sqrt(rev / 1_000_000)) + Math.floor(s.day / 20));
 }
 export const canPrestige = (e) => e.state.stars >= PRESTIGE_MIN_STARS && e.state.phase === 'idle';
 
@@ -176,8 +177,11 @@ export function prestigeNow(e, newStateFn) {
   pr.totalRevenue += old.stats.revenue || 0;
   pr.best = { day: Math.max(pr.best.day, old.day), revenue: Math.max(pr.best.revenue, old.stats.bestDay || 0), stars: Math.max(pr.best.stars, old.stars) };
   fresh.prestige = pr;
-  fresh.skills = old.skills;
+  // Rank perk turunan dari Perlengkapan/pet dibuang (dihitung ulang dari barang), skill pohon dibawa.
+  fresh.skills = Object.fromEntries(Object.entries(old.skills).filter(([id]) => !PERKS.some((p) => p.id === id)));
   fresh.attrs = old.attrs;
+  if (old.gear) fresh.gear = old.gear;
+  if (old.rpg) fresh.rpg = old.rpg;
   fresh.story = old.story;
   fresh.ach = old.ach;
   fresh.pets = old.pets;
@@ -192,5 +196,5 @@ export function prestigeNow(e, newStateFn) {
   const start = START_CASH + 40000 * (pr.spent.pmodal || 0);
   if (start > START_CASH) credit(fresh.ledger, 1, 'bonus', start - START_CASH, 'Modal Warisan');
   fresh.history = [];
-  return { state: fresh, gain };
+  return { state: fresh, gain, bonusPoints: old.bonusPoints || 0 };
 }

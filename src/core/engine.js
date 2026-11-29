@@ -208,7 +208,7 @@ function migrateV5(input) {
   const want = (h) => ({ kolam: 4, kebun: 2, kandang: 5 }[h]);
   fm.habs = fm.slots.map((slot, i) => {
     let h = cycle[i % cycle.length];
-    if (slot && slot.itemId) h = farm.habitatOf(slot.itemId).id;
+    if (slot && slot.itemId) { const nh = farm.habitatOf(slot.itemId).id; h = nh === 'kolam' || nh === 'kebun' ? nh : 'kandang'; }
     count[h] = (count[h] || 0) + 1;
     return h;
   });
@@ -216,6 +216,7 @@ function migrateV5(input) {
   for (let i = 0; i < fm.habs.length; i++) {
     if (!slot_ok(fm.habs, i, want)) fm.habs[i] = ['kolam', 'kebun', 'kandang'].find((h) => fm.habs.filter((x) => x === h).length < want(h)) || 'kolam';
   }
+  delete fm.habsV13; // simpanan lama belum memakai 5 jenis tempat; diubah oleh migrateFarmV13 saat dimuat
   s.stats = { ...s.stats, planted: s.stats?.planted || 0, hatched: s.stats?.hatched || 0, bestRar: s.stats?.bestRar || 0 };
   s.story = { ch: 0, done: false, intro: -1 };
   return s;
@@ -529,8 +530,12 @@ export class GameEngine {
   prestigeGain() { return w2.prestigeGain(this); }
   canPrestige() { return w2.canPrestige(this); }
   prestigeNow() {
+    const oldTotal = this.skillPointsTotal();
     const r = w2.prestigeNow(this, newState);
+    r.state.bonusPoints = 0;
     this.replaceState(r.state);
+    // Poin skill bebas tetap sama seperti sebelum prestise (skill yang sudah dibeli dibawa, poinnya tidak boleh jadi minus).
+    this.state.bonusPoints = Math.max(0, oldTotal - this.skillPointsTotal());
     return r.gain;
   }
 

@@ -93,7 +93,7 @@ export function migrateFarmV13(state) {
         if (KANDANG_TYPES.includes(cat)) votes[cat] = (votes[cat] || 0) + (l.qty || 1);
       }
       const prefer = Object.keys(votes).sort((a, b) => votes[b] - votes[a]);
-      h = [...prefer, ...KANDANG_TYPES].find((t) => (counts[t] || 0) < 2) || null;
+      h = [...prefer, ...KANDANG_TYPES.slice().sort((x, y) => (counts[x] || 0) - (counts[y] || 0))].find((t) => (counts[t] || 0) < 2) || null;
     }
     if (!h || (counts[h] || 0) >= 2) {
       // Lahan berlebih dihapus: uang pembelian dan upgrade dikembalikan, isinya jadi bibit/pakan.
