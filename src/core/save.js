@@ -87,6 +87,11 @@ export function validateState(s) {
       for (const [k, v] of Object.entries(g.mats)) if (!nonNeg(v)) p.push(`Bahan ${k} tidak valid`);
     }
   }
+  if (s.dungeon !== undefined) {
+    const dg = s.dungeon;
+    if (!dg || typeof dg !== 'object' || typeof dg.cleared !== 'object' || !dg.cleared) p.push('Data Dungeon rusak');
+    else for (const [k, v] of Object.entries(dg.cleared)) if (!isInt(+k) || !isInt(v) || v < 1 || v > 3) p.push(`Level dungeon ${k} tidak valid`);
+  }
   if (s.rpg !== undefined && (!s.rpg || typeof s.rpg !== 'object' || (s.rpg.energy !== undefined && !Number.isFinite(s.rpg.energy)))) p.push('Data Petualangan rusak');
   if (s.meta !== undefined) {
     const mt = s.meta;

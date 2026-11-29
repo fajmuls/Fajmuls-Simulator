@@ -640,6 +640,7 @@ export class UI {
         ['bintang', 'Bintang', starsText(s.stars), () => this.openBintang(), null],
         ['skill', 'Skill', `${e.skillPointsFree()} poin · ${e.attrPointsFree()} atribut`, () => this.openSkill(), e.skillPointsFree() + e.attrPointsFree() > 0 ? e.skillPointsFree() + e.attrPointsFree() : null],
         ['aturan', 'Aturan Jual', `Gudang ${s.farm.animals.length}/${e.animalCap()}`, () => this.openAturan(), null],
+        ['peta', 'Dungeon', this.dungeonSummary(), () => this.openDungeon(), null],
         ['hadiah', 'Hadiah', this.hadiahSummary(), () => this.openHadiah(), this.hadiahClaimable() || null],
         ['dunia', 'Dunia', `${getCity(s.cities.at).name}${s.exped.active.length ? ` · ${s.exped.active.length} ekspedisi` : ''}`, () => this.openDunia(), null],
         ['upgrade', 'Upgrade', `Toko Lv ${s.shopLevel}`, () => this.openUpgrade(), null],

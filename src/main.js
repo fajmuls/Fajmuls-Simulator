@@ -12,6 +12,7 @@ import './farmscreens.js';
 import './storyscreens.js';
 import './worldscreens.js';
 import './hadiahscreens.js';
+import './dungeonscreens.js';
 import { audio } from './audio.js';
 import { probeAssets } from './aset.js';
 
