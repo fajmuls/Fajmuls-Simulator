@@ -10,21 +10,59 @@
     <title>Pasar Satwa</title>
     <style>
       /* Layar loading memakai gambar dari /aset/ (latar, logo, kucing berlari, bar). Bila gambar belum ada, tampil warna krem. */
-      #loader { position: fixed; inset: 0; z-index: 100; background: #fff3d6 url(/aset/latar_loading.webp) center / cover no-repeat; display: grid; place-items: center; transition: opacity 0.45s ease; font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif; }
+      #loader { position: fixed; inset: 0; z-index: 100; background: #fff3d6; display: grid; place-items: center; transition: opacity 0.45s ease; font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif; }
       #loader.done { opacity: 0; pointer-events: none; }
       #loader .box { width: min(86vw, 360px); text-align: center; color: #3b2a1c; }
-      #loader .logo { display: block; width: 100%; height: auto; margin: 0 auto 4px; }
-      #loader .cat { width: 128px; height: 120px; margin: 0 auto 6px; background: url(/aset/loading_kucing.webp) 0 0 / 1280px 120px no-repeat; animation: catrun 0.8s steps(10) infinite; }
-      #loader .track { position: relative; height: 38px; background: url(/aset/loading_bar_track.webp) center / 100% 100% no-repeat; }
-      #loader .fill { position: absolute; left: 4%; top: 20%; height: 60%; width: 6%; max-width: 84%; border-radius: 8px; background: url(/aset/loading_bar_hijau.webp) 0 0 / 100% 100% no-repeat; transition: width 0.25s ease-out; }
-      #loader small { display: block; margin-top: 10px; color: #fff; text-shadow: 0 1px 3px #3b2a1c, 0 0 6px #3b2a1c; font-size: 13px; font-weight: 700; min-height: 18px; }
+      #loader.has-assets { background: #fff3d6 url(/aset/latar_loading.webp) center / cover no-repeat; }
+      #loader img.logo { display: none; width: 100%; height: auto; margin: 0 auto 4px; }
+      #loader.has-assets img.logo { display: block; }
+      #loader.has-assets .fb { display: none; }
+      #loader .cat { display: none; width: 128px; height: 120px; margin: 0 auto 6px; background: url(/aset/loading_kucing.webp) 0 0 / 1280px 120px no-repeat; animation: catrun 0.8s steps(10) infinite; }
+      #loader .track { position: relative; height: 22px; border: 3px solid #3b2a1c; border-radius: 14px; background: #fffaf0; overflow: hidden; box-shadow: 3px 3px 0 #3b2a1c; }
+      #loader .fill { height: 100%; width: 6%; border-radius: 10px; background: repeating-linear-gradient(135deg, #ff9f1c 0 12px, #ffc15e 12px 24px); transition: width 0.25s ease-out; }
+      #loader.has-assets .track { height: 38px; border: 0; border-radius: 0; box-shadow: none; overflow: visible; background: url(/aset/loading_bar_track.webp) center / 100% 100% no-repeat; }
+      #loader.has-assets .fill { position: absolute; left: 4%; top: 20%; height: 60%; width: 6%; max-width: 84%; border-radius: 8px; background: url(/aset/loading_bar_hijau.webp) 0 0 / 100% 100% no-repeat; }
+      #loader small { display: block; margin-top: 12px; color: #7a6249; font-size: 13px; min-height: 18px; }
+      #loader.has-assets small { margin-top: 10px; color: #fff; text-shadow: 0 1px 3px #3b2a1c, 0 0 6px #3b2a1c; font-weight: 700; }
+#loader .scene { width: 100%; height: auto; margin: 6px 0 10px; overflow: visible; }
+      
+      #loader .fish { animation: jump 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      #loader .fish.b { animation-delay: -1.2s; }
+      #loader .bird { animation: hop 3.6s linear infinite; }
+      #loader .cust { animation: walkc 5s linear infinite; }
+      #loader .bob { animation: bob 0.5s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+      @keyframes jump { 0%, 55%, 100% { transform: translateY(14px) rotate(-30deg); opacity: 0; } 65% { opacity: 1; } 78% { transform: translateY(-16px) rotate(0); opacity: 1; } 92% { transform: translateY(8px) rotate(40deg); opacity: 0.8; } }
+      @keyframes hop { from { transform: translateX(-30px); } to { transform: translateX(330px); } }
+      @keyframes walkc { from { transform: translateX(340px); } to { transform: translateX(-60px); } }
+      @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    
       @keyframes catrun { to { background-position: -1280px 0; } }
     </style>
   </head>
   <body>
     <div id="loader">
       <div class="box">
-        <img class="logo" src="/aset/loading_logo.webp" alt="Pasar Satwa" />
+        <img class="logo" src="/aset/loading_logo.webp" alt="Pasar Satwa" onload="document.getElementById('loader').classList.add('has-assets')" onerror="this.remove()" />
+        <svg class="logo fb" viewBox="0 0 320 96" aria-label="Pasar Satwa">
+                  <g font-family="'Trebuchet MS','Segoe UI',sans-serif" font-weight="900" text-anchor="middle" stroke-linejoin="round">
+                    <text x="164" y="46" font-size="46" fill="#3b2a1c" stroke="#3b2a1c" stroke-width="9" letter-spacing="2">PASAR</text>
+                    <text x="160" y="42" font-size="46" fill="#ff9f1c" stroke="#3b2a1c" stroke-width="3" letter-spacing="2">PASAR</text>
+                    <text x="164" y="90" font-size="46" fill="#3b2a1c" stroke="#3b2a1c" stroke-width="9" letter-spacing="2">SATWA</text>
+                    <text x="160" y="86" font-size="46" fill="#58b368" stroke="#3b2a1c" stroke-width="3" letter-spacing="2">SATWA</text>
+                  </g>
+                </svg>
+                <svg class="scene fb" viewBox="0 0 320 110" aria-hidden="true">
+                  <g stroke="#3b2a1c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+                    <path d="M0 96 H320" fill="none"/>
+                    <ellipse cx="110" cy="82" rx="76" ry="22" fill="#c9b79c"/>
+                    <ellipse cx="110" cy="80" rx="66" ry="17" fill="#4fc3f0"/>
+                    <path d="M70 80 q8 -5 16 0 M120 86 q8 -5 16 0" fill="none" stroke="#fff" stroke-width="2.4"/>
+                    <g class="fish"><path d="M96 70 q10 -12 22 -4 l8 -6 v14 l-8 -6 q-12 8 -22 2 z" fill="#ff7a8a"/><circle cx="102" cy="68" r="1.6" fill="#3b2a1c" stroke="none"/></g>
+                    <g class="fish b"><path d="M124 72 q10 -12 22 -4 l8 -6 v14 l-8 -6 q-12 8 -22 2 z" fill="#ffd84d"/><circle cx="130" cy="70" r="1.6" fill="#3b2a1c" stroke="none"/></g>
+                    <g class="bird"><g class="bob"><ellipse cx="0" cy="84" rx="12" ry="9" fill="#58b368"/><circle cx="9" cy="76" r="7" fill="#58b368"/><path d="M15 76 l8 2 l-8 3 z" fill="#ff9f1c"/><circle cx="11" cy="74" r="1.5" fill="#3b2a1c" stroke="none"/><path d="M-8 86 l-9 4 l9 1 z" fill="#3f78d8"/></g></g>
+                    <g class="cust"><g class="bob"><rect x="0" y="78" width="6" height="14" rx="3" fill="#556"/><rect x="9" y="78" width="6" height="14" rx="3" fill="#556"/><rect x="-3" y="58" width="21" height="24" rx="8" fill="#e2574c"/><circle cx="7.5" cy="48" r="10" fill="#f4c9a0"/><path d="M-2 47 Q7.5 34 17 47 Q7.5 42 -2 47 Z" fill="#5b341b"/><circle cx="4" cy="49" r="1.5" fill="#3b2a1c" stroke="none"/><circle cx="11" cy="49" r="1.5" fill="#3b2a1c" stroke="none"/></g></g>
+                  </g>
+                </svg>
         <div class="cat" aria-hidden="true"></div>
         <div class="track"><div class="fill" id="lfill"></div></div>
         <small id="ltip">Menyiapkan pasar...</small>
