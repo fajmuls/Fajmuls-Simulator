@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/unpack-aset.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run"

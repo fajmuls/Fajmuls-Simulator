@@ -1,16 +1,18 @@
 // Pasang gambar tempat berlevel ke WorldScene tanpa mengubah file besarnya:
 // memuat 75 tekstur (5 jenis x 15 level), mengganti gambar dasar lahan menurut level,
 // memberi nama tiap tempat, dan menggerakkan hewan kandang baru seperti di dalam sangkar.
-// Juga memuat gambar 7 pet baru, memasang layar gacha (Tahap 3) dan Petualangan (Tahap 4),
-// aset PNG kustom (bila ada), serta penjaga anti-macet: karakter tidak bisa bergerak dan peta hitam.
+// Juga memuat gambar 7 pet baru, memasang layar gacha, Petualangan, Karakter, aset PNG/WebP kustom,
+// musik latar dari berkas MP3, serta penjaga anti-macet (karakter tidak bisa bergerak, peta hitam).
 import { WorldScene } from './WorldScene.js';
 import { SPOTS } from './worldmap.js';
 import { HABITATS, HAB_LEVEL_CAPS, PET_KINDS, habZone, getHabitat } from '../core/farm.js';
 import { habSVG, habKey } from '../art.habs.js';
 import { svgUri } from '../art.svg.js';
 import { NEW_PET_KINDS, petArtVector } from '../pets.js';
-import { ATLAS, ASET_BASE, probeAssets } from '../aset.js';
+import { ASET_BASE, probeAssets } from '../aset.js';
+import { audio } from '../audio.js';
 import { UI } from '../ui.js';
+import '../audiopatch.js';
 import '../gachascreens.js';
 import '../rpgscreens.js';
 
@@ -19,13 +21,16 @@ probeAssets();
 
 const PET_TEX = 120; // ukuran tekstur pet di peta (sama dengan gambar vektor lama)
 
-// Mengganti tekstur pet di peta dengan gambar PNG dari atlas (bila atlasnya berhasil dimuat).
+// Mengganti tekstur pet di peta dengan gambar dari atlas (bila atlas dan atlas.json berhasil dimuat).
 function swapPetTextures(scene) {
   try {
     if (!scene.textures.exists('a_pet')) return;
+    const data = scene.cache.json.get('a_atlas');
+    const frames = data && data.pet && data.pet.frames;
+    if (!frames) return;
     const src = scene.textures.get('a_pet').getSourceImage();
     for (const k of PET_KINDS) {
-      const f = ATLAS.pet.frames[`pet_${k.id}`];
+      const f = frames[`pet_${k.id}`];
       if (!f) continue;
       const cv = document.createElement('canvas');
       cv.width = PET_TEX; cv.height = PET_TEX;
@@ -45,7 +50,8 @@ WorldScene.prototype.preload = function preload() {
     for (let lv = 1; lv <= HAB_LEVEL_CAPS.length; lv++) this.load.svg(habKey(h.id, lv), svgUri(habSVG(h.id, lv)), { scale: 2 });
   }
   // Atlas pet kustom (opsional): bila file tidak ada, pemuatan gagal diam-diam dan gambar vektor tetap dipakai.
-  this.load.image('a_pet', ASET_BASE + ATLAS.pet.file);
+  this.load.image('a_pet', `${ASET_BASE}atlas_pet.webp`);
+  this.load.json('a_atlas', `${ASET_BASE}atlas.json`);
   this.load.once('complete', () => swapPetTextures(this));
 };
 
@@ -156,6 +162,15 @@ function installGuards(scene) {
     lastPos = key;
     if (!scene.input.enabled) scene.input.enabled = true;
   }, 700);
+
+  // 5) Musik latar: menu saat toko tutup, toko saat hari berjalan, petualangan saat sedang di dungeon.
+  setInterval(() => {
+    try {
+      const s = scene.engine.state;
+      const t = s.rpg && s.rpg.run ? 'petualangan' : scene.dayActive ? 'toko' : 'menu';
+      if (audio.setTrack) audio.setTrack(t);
+    } catch (err) { /* abaikan */ }
+  }, 1000);
 }
 
 const create0 = WorldScene.prototype.create;
