@@ -16,6 +16,16 @@ P.dungeonSummary = function dungeonSummary() {
 };
 
 const star = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
+// Bintang bergambar bila aset ada, teks bila tidak.
+const starsEl = (n) => {
+  const full = spriteEl('dg_bintang_penuh', 14);
+  const none = spriteEl('dg_bintang_kosong', 14);
+  if (!full || !none) return star(n);
+  const w = document.createElement('span');
+  w.style.cssText = 'display:inline-flex;gap:1px';
+  for (let i = 0; i < 3; i++) w.append((i < n ? spriteEl('dg_bintang_penuh', 14) : spriteEl('dg_bintang_kosong', 14)));
+  return w;
+};
 
 function runView(ui, e, d) {
   const run = d.run;
@@ -71,7 +81,7 @@ function node(ui, e, lv, sel) {
   const sp = spriteEl(`dg_node_${kind}`, 44);
   const label = !open ? '🔒' : boss ? '👹' : st ? '✔' : '▶';
   return h('button', { class: `btn small ${sel === lv ? '' : 'secondary'}`, style: 'min-width:56px;padding:6px 4px;display:grid;justify-items:center;gap:0', disabled: !open, onClick: () => { ui._dgSel = lv; ui.rerender(); } },
-    sp || h('span', { style: 'font-size:18px' }, label), h('b', {}, `${lv}`), h('span', { class: 'sub' }, st ? star(st) : boss ? 'BOS' : ' '));
+    sp || h('span', { style: 'font-size:18px' }, label), h('b', {}, `${lv}`), h('span', { class: 'sub' }, st ? starsEl(st) : boss ? 'BOS' : ' '));
 }
 
 P.openDungeon = function openDungeon() {

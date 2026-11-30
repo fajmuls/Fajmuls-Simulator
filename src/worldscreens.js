@@ -3,6 +3,7 @@ import { UI, h, rp, rpShort } from './ui.js';
 import { CITIES, DESTS, EXPED_DAYS, PUPS, getCity, getDest, pup, pupCost, PRESTIGE_MIN_STARS } from './core/world2.js';
 import { RARITIES, getPetKind } from './core/farm.js';
 import { getItem, getStaff } from './core/catalog.js';
+import { spriteEl } from './aset.js';
 
 const P = UI.prototype;
 const CAT_NAME = { ikan: 'Ikan', burung: 'Burung', reptil: 'Reptil', kecil: 'Satwa Kecil' };
@@ -32,7 +33,9 @@ P._tabKota = function _tabKota() {
     if (here) action = h('span', { class: 'price' }, '📍 Di sini');
     else if (owned) action = h('button', { class: 'btn small', disabled: !idle, onClick: () => this.act(() => e.travelTo(c.id), `Tiba di ${c.name}`, 'ok') }, c.fare ? `Pindah · ${rp(c.fare)}` : 'Pulang');
     else action = h('button', { class: 'btn small', disabled: !idle || s.stars < c.needStars, onClick: () => this.ask(`Buka cabang ${c.name} seharga ${rp(c.cost)}?`, () => this.act(() => e.buyCity(c.id), `Cabang ${c.name} dibuka`, 'coin'), { yes: 'Buka' }) }, s.stars < c.needStars ? `Butuh ★${c.needStars}` : `Buka · ${rp(c.cost)}`);
+    const banner = spriteEl(`kota_${c.id}`, 300);
     out.push(h('div', { class: 'card' },
+      banner ? h('div', { style: 'text-align:center' }, banner) : null,
       h('div', { class: 'card-top' }, h('b', {}, `${c.icon} ${c.name}`), action),
       h('div', { class: 'sub' }, c.desc),
       c.id !== 'pusat' ? h('div', { class: 'sub' }, `Sewa +${rp(c.rent)}/hari · pelanggan ×${c.count}${c.wtp ? ` · bayaran +${Math.round(c.wtp * 100)}%` : ''}${likes ? ` · suka: ${likes}` : ''}`) : null,
