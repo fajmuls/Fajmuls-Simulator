@@ -34,3 +34,8 @@ export const EVENT_ICONS = new Proxy(base.EVENT_ICONS, {
     return (f && frameSVG(f, 96)) || target[key];
   },
 });
+
+// Pak Pasar (NPC cerita) memakai gambar manajer.
+export function npcSVG(...rest) {
+  return frameSVG('staf_manajer', 96) || base.npcSVG(...rest);
+}

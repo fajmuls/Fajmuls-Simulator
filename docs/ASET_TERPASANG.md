@@ -34,3 +34,8 @@ Bagian aset lanjutan 1 dan 2 yang belum dikirim: D7 (peti login), D8 (hadiah/tan
 ## Catatan
 - Beberapa bos/musuh berbeda dari deskripsi (mis. bos Kuil Awan dan Menara). Nama bingkai mengikuti wilayah, bukan deskripsi.
 - Nama `kualitas_1..5` dan `kat_*` dipakai bila layar kategori dipasang; `bubble_*` untuk gelembung pelanggan; `toko_*` untuk rak.
+## Pembaruan 1 Des: peta, karyawan, ekspedisi, prestise
+- Atlas baru `lanjut` (`atlas_lanjut.webp`): `eksp_*` (4 banner tujuan + 12 ikon ekspedisi), `pres_*` (10 ikon prestise), `karung_*` (9 karung pakan), `jalant_*` (7 potongan jalan tanah), `jalanh_*` (12 potongan jalan hijau; belum dipakai).
+- `src/game/asetworld.js` memasang gambar ke peta Phaser (player, NPC, bangunan, karyawan, pelanggan, rak per kategori, kasir, dekor, tempat berlevel, tanah `peta_tanah.webp`, halaman pasar/pet, pola jalan). Tekstur pengganti berukuran sama dengan tekstur lama sehingga tata letak WorldScene tidak berubah; bila atlas tidak ada, gambar vektor lama dipakai.
+- Perbaikan ikon terpotong: `frameSVG` kini memakai clipPath (sebelumnya kotak 100% dari CSS memperlihatkan objek tetangga di atlas). `tools/aset/bersih.py` menghapus serpihan tetangga yang masih menempel di tepi bingkai.
+- Layar DOM: karyawan, karung pakan, NPC cerita, ekspedisi, prestise, ikon menu Hadiah/Dungeon.

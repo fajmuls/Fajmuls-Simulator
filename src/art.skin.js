@@ -13,7 +13,7 @@ const UI_FRAME = {
   koleksi: 'menu_breeding', cerita: 'menu_cerita', misi: 'menu_misi', langganan: 'pelanggan_biasa_senang', hewan: 'kecil_hamster',
   bintang: 'hud_bintang', skill: 'menu_karakter', aturan: 'menu_rak', dunia: 'menu_kota', upgrade: 'menu_upgrade',
   ramuan: 'menu_ramuan', karyawan: 'menu_karyawan', bank: 'menu_bank', investasi: 'menu_investasi', laporan: 'inv_saham',
-  pengaturan: 'menu_pengaturan',
+  pengaturan: 'menu_pengaturan', hadiah: 'hadiah_peti', peta: 'dg_gerbang', fitur: 'menu_upgrade', kandang: 'peta_kandang',
 };
 
 export function uiIconSVG(name, ...rest) {
@@ -39,4 +39,22 @@ const EGG_FRAME = { telur: 'telur_biasa_1', emas: 'telur_emas_1', berlian: 'telu
 export function eggSVG(egg, ...rest) {
   const f = egg && EGG_FRAME[egg.id];
   return (f && frameSVG(f, 96)) || base.eggSVG(egg, ...rest);
+}
+
+// Karyawan (ikon di layar Karyawan dan lainnya).
+const STAFF_FRAME = {
+  kasir: 'hero_hitung', pramuniaga: 'staf_pramuniaga', badut: 'staf_badut', penjaga: 'staf_penjaga', satpam: 'staf_satpam',
+  perawat: 'staf_perawat', petani: 'staf_tukang_kebun', promotor: 'staf_pelatih', pedagang: 'pelanggan_pelit_senang',
+  saudagar: 'pelanggan_vip_senang', peramal: 'pelanggan_kolektor_senang',
+};
+export function staffSVG(id, ...rest) {
+  const f = STAFF_FRAME[id];
+  return (f && frameSVG(f, 96)) || base.staffSVG(id, ...rest);
+}
+
+// Karung pakan.
+const FEED_FRAME = { dedak: 'karung_dedak', bagus: 'karung_bagus', premium: 'karung_premium', super: 'karung_super', dewa: 'karung_dewa', plankton: 'karung_ikan', sayur: 'karung_sayur', biji: 'karung_biji' };
+export function feedSVG(feed, ...rest) {
+  const f = feed && FEED_FRAME[feed.id];
+  return (f && frameSVG(f, 96)) || base.feedSVG(feed, ...rest);
 }

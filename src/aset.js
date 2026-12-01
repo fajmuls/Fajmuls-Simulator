@@ -141,7 +141,10 @@ export function frameSVG(name, px = 48) {
   const [k, [x, y, w, h]] = f;
   const a = ATLAS[k];
   const s = px / Math.max(w, h);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${(w * s).toFixed(0)}" height="${(h * s).toFixed(0)}"><image href="${assetUrl(a.file)}" x="0" y="0" width="${a.w}" height="${a.h}"/></svg>`;
+  // clipPath: bila kotak tampil tidak sama rasio dengan bingkai (pembulatan atau CSS 100%), gambar di luar bingkai
+  // (objek tetangga di atlas) tidak boleh ikut terlihat.
+  const id = `fc${k}_${x}_${y}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${(w * s).toFixed(0)}" height="${(h * s).toFixed(0)}"><defs><clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath></defs><g clip-path="url(#${id})"><image href="${assetUrl(a.file)}" x="0" y="0" width="${a.w}" height="${a.h}"/></g></svg>`;
 }
 
 // Evolusi pet: Lv 10 = tahap 1, Lv 20 = tahap 2.

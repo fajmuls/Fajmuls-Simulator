@@ -206,22 +206,31 @@ export class WorldScene extends Phaser.Scene {
     const stamp = (key, x, y, sc, ox = 0.5, oy = 0.5) => { const im = img(key); const w = im.width * sc; const h = im.height * sc; c.drawImage(im, x - w * ox, y - h * oy, w, h); };
 
     c.fillStyle = '#8fd36f'; c.fillRect(0, 0, WORLD.w, WORLD.h);
-    c.fillStyle = '#9ddc7c';
-    for (let i = 0; i < 40; i++) { c.beginPath(); c.ellipse(rng() * WORLD.w, rng() * WORLD.h, (120 + rng() * 160) / 2, (60 + rng() * 80) / 2, 0, 0, Math.PI * 2); c.fill(); }
+    const gimg = this.awGround ? img('aw_tanah') : null;
+    if (gimg) c.drawImage(gimg, 0, 0, WORLD.w, WORLD.h);
+    else {
+      c.fillStyle = '#9ddc7c';
+      for (let i = 0; i < 40; i++) { c.beginPath(); c.ellipse(rng() * WORLD.w, rng() * WORLD.h, (120 + rng() * 160) / 2, (60 + rng() * 80) / 2, 0, 0, Math.PI * 2); c.fill(); }
+    }
     // halaman pasar dan rumah pet (digambar sebelum jalan supaya jalan terlihat masuk)
     const yardBox = (x, y, w, h, c1, c2, r = 26) => {
       c.fillStyle = '#3b2a1c'; rr(x, y, w, h, r); c.fill();
       c.fillStyle = c1; rr(x + 5, y + 5, w - 10, h - 10, r - 4); c.fill();
       c.strokeStyle = c2; c.globalAlpha = 0.8; c.lineWidth = 3; rr(x + 16, y + 16, w - 32, h - 32, 16); c.stroke(); c.globalAlpha = 1;
     };
-    yardBox(YARDS.pasar.x, YARDS.pasar.y, YARDS.pasar.w, YARDS.pasar.h, '#b6e68f', '#8bd070');
-    yardBox(YARDS.pet.x, YARDS.pet.y, YARDS.pet.w, YARDS.pet.h, '#b6e68f', '#8bd070');
+    const yard = (Y, key) => {
+      if (this.textures.exists(key)) c.drawImage(img(key), Y.x, Y.y, Y.w, Y.h);
+      else yardBox(Y.x, Y.y, Y.w, Y.h, '#b6e68f', '#8bd070');
+    };
+    yard(YARDS.pasar, 'aw_halaman_pasar');
+    yard(YARDS.pet, 'aw_halaman_pet');
     // jalan
     const strokeRoads = (width, color) => { c.strokeStyle = color; c.lineWidth = width; c.lineCap = 'butt'; for (const r of ROADS) { c.beginPath(); c.moveTo(r[0][0], r[0][1]); c.lineTo(r[1][0], r[1][1]); c.stroke(); } };
     strokeRoads(80, '#3b2a1c');
     c.fillStyle = '#3b2a1c'; c.beginPath(); c.arc(700, 360, 126, 0, Math.PI * 2); c.fill();
-    strokeRoads(72, '#f1d9a0');
-    c.fillStyle = '#f1d9a0'; c.beginPath(); c.arc(700, 360, 118, 0, Math.PI * 2); c.fill();
+    const roadFill = this.textures.exists('aw_jalan') ? c.createPattern(img('aw_jalan'), 'repeat') : '#f1d9a0';
+    strokeRoads(72, roadFill);
+    c.fillStyle = roadFill; c.beginPath(); c.arc(700, 360, 118, 0, Math.PI * 2); c.fill();
     c.strokeStyle = '#e0c27c'; c.lineWidth = 4; c.beginPath(); c.arc(700, 360, 98, 0, Math.PI * 2); c.stroke();
     // halaman pasar, rumah pet, kebun, kandang
     const box = (x, y, w, h, c1, c2, r = 26) => {
@@ -425,7 +434,8 @@ export class WorldScene extends Phaser.Scene {
     CATEGORIES.forEach((cat, i) => {
       const cx = rackX(i);
       const open = e.categoryOpen(cat.id);
-      const rack = this.add.image(cx, RACK_Y, 'rack').setOrigin(0.5, 1).setDisplaySize(78, 88).setDepth(RACK_Y);
+      const rackKey = this.textures.exists(`rack_${cat.id}`) ? `rack_${cat.id}` : 'rack';
+      const rack = this.add.image(cx, RACK_Y, rackKey).setOrigin(0.5, 1).setDisplaySize(78, 88).setDepth(RACK_Y);
       const lab = T(this, cx, RACK_Y - 94, cat.short, 11, '#3b2a1c', { backgroundColor: '#ffe6a8', padding: { x: 4, y: 1 } }).setDepth(RACK_Y + 1);
       this.rackSprites.push(rack, lab);
       if (!open) {
@@ -439,6 +449,13 @@ export class WorldScene extends Phaser.Scene {
       const rows = Object.entries(counts).sort((a, b) => getItem(b[0]).tier - getItem(a[0]).tier).slice(0, 4);
       const slots = [[-17, -70], [17, -70], [-17, -38], [17, -38]];
       rows.forEach(([id, qty], k) => {
+        if (rackKey !== 'rack') {
+          // rak bergambar sudah memuat hewan: tampilkan jumlah saja, di bawah rak
+          const qt0 = T(this, cx - 30 + k * 20, RACK_Y + 6, String(qty), 9, '#ffffff', { stroke: '#3b2a1c', strokeThickness: 3 }).setDepth(RACK_Y + 3);
+          const ic0 = this.add.image(cx - 30 + k * 20, RACK_Y - 6, `icon_${id}`).setDisplaySize(16, 16).setDepth(RACK_Y + 2);
+          this.rackSprites.push(ic0, qt0);
+          return;
+        }
         const img = this.add.image(cx + slots[k][0], RACK_Y + slots[k][1] + 4, `icon_${id}`).setDisplaySize(26, 26).setDepth(RACK_Y + 2);
         const qt = T(this, cx + slots[k][0] + 9, RACK_Y + slots[k][1] + 16, String(qty), 9, '#ffffff', { stroke: '#3b2a1c', strokeThickness: 3 }).setDepth(RACK_Y + 3);
         this.rackSprites.push(img, qt);
@@ -479,9 +496,9 @@ export class WorldScene extends Phaser.Scene {
         const idx = hired.filter((x) => x.type === m.type).findIndex((x) => x.uid === m.uid);
         const h = homes[idx % homes.length];
         n = { m, x: h[0], y: h[1], home: h, homes, idx, path: [], state: 'idle', timer: 0, wait: 1 + Math.random() * 3, claim: null, busy: null, plan: null };
-        n.sprite = this.add.image(n.x, n.y, `staff_${m.type}`).setOrigin(0.5, 1).setDisplaySize(46, 46).setDepth(n.y);
+        n.sprite = this.add.image(n.x, n.y, `staff_${m.type}`).setOrigin(0.5, 1).setDisplaySize(...(this.staffTall ? [34, 58] : [46, 46])).setDepth(n.y);
         n.bar = this.add.graphics().setDepth(9300);
-        n.tag = T(this, n.x, n.y - 54, '', 9, '#ffffff', { stroke: '#3b2a1c', strokeThickness: 3 }).setDepth(9301);
+        n.tag = T(this, n.x, n.y - (this.staffTall ? 66 : 54), '', 9, '#ffffff', { stroke: '#3b2a1c', strokeThickness: 3 }).setDepth(9301);
         this.crewNpc.set(m.uid, n);
       }
       n.m = m;
@@ -561,7 +578,7 @@ export class WorldScene extends Phaser.Scene {
       }
       const bob = moving ? Math.sin(time / 70 + n.m.uid) * 2.2 : Math.sin(time / 500 + n.m.uid) * 1.2;
       n.sprite.setPosition(n.x, n.y + bob).setDepth(n.y);
-      n.tag.setPosition(n.x, n.y - 54);
+      n.tag.setPosition(n.x, n.y - (this.staffTall ? 66 : 54));
     }
   }
 

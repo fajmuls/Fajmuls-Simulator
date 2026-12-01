@@ -8,6 +8,7 @@ import { UI, h, rp, rpShort, starsText, qStars, CAT_EMOJI, iname } from './ui.js
 import { ACHIEVEMENTS, achStat, questText, questIcon, CHEST_DAILY, CHEST_WEEKLY } from './core/goals.js';
 import { audio } from './audio.js';
 import { REGULARS, BOND_THRESH, LEVEL_NAMES, LEVEL_REWARDS, LEVEL_PERKS, bondLevel, nextThresh } from './core/regulars.js';
+import { staffSVG, svgEl } from './art.svg.js';
 
 const P = UI.prototype;
 
@@ -249,7 +250,7 @@ P.openKaryawan = function openKaryawan() {
         const def = STAFF.find((x) => x.id === m.type);
         const cost = e.crewUpgradeCost(m);
         out.push(h('div', { class: 'card' },
-          h('div', { class: 'card-top' }, h('b', {}, `${def.icon} ${def.name} Lv${m.lvl}`), h('span', { class: 'price' }, `${rp(e.wageOf(m))}/hari`)),
+          h('div', { class: 'card-top' }, h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:8px' }, svgEl(staffSVG(def.id), 44), h('b', {}, `${def.name} Lv${m.lvl}`)), h('span', { class: 'price' }, `${rp(e.wageOf(m))}/hari`)),
           h('div', { class: 'sub' }, def.desc),
           h('div', { class: 'row' },
             h('button', { class: 'btn small grow', disabled: cost === null || s.ledger.balance < cost, onClick: () => this.act(() => e.upgradeCrew(m.uid), `${def.name} naik level`) }, cost === null ? 'Level maks' : `Naik level ${rp(cost)}`),
@@ -272,7 +273,7 @@ P.openKaryawan = function openKaryawan() {
           action = h('button', { class: 'btn small', disabled: s.ledger.balance < def.license, onClick: () => this.act(() => e.buyLicense(def.id), `Lisensi ${def.name} dibeli`) }, `Beli lisensi ${rp(def.license)}`);
         }
         out.push(h('div', { class: 'card' },
-          h('div', { class: 'card-top' }, h('b', {}, `${def.icon} ${def.name}`), h('span', { class: 'badge' }, `${n}/${def.max}`)),
+          h('div', { class: 'card-top' }, h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:8px' }, svgEl(staffSVG(def.id), 44), h('b', {}, def.name)), h('span', { class: 'badge' }, `${n}/${def.max}`)),
           h('div', { class: 'sub' }, def.desc),
           st.unlocked ? h('div', { class: 'sub' }, `Terbuka lewat ${st.via}. Gaji ${rp(Math.round(def.wage * 1.5))}/hari`)
             : h('div', { class: 'sub' }, `Misi: ${def.mission.desc} (${Math.min(st.have, st.goal)}/${st.goal}) atau beli lisensi.`),

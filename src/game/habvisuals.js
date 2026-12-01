@@ -4,6 +4,7 @@
 // Juga memuat gambar 7 pet baru, memasang layar gacha, Petualangan, Karakter, aset PNG/WebP kustom,
 // musik latar dari berkas MP3, serta penjaga anti-macet (karakter tidak bisa bergerak, peta hitam).
 import { WorldScene } from './WorldScene.js';
+import './asetworld.js';
 import { SPOTS } from './worldmap.js';
 import { HABITATS, HAB_LEVEL_CAPS, PET_KINDS, habZone, getHabitat } from '../core/farm.js';
 import { habSVG, habKey } from '../art.habs.js';
