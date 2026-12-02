@@ -48,3 +48,41 @@ WorldScene.prototype._movePlayer = function _movePlayer(time, dt) {
   this.player.setAngle(0);
   this.player.y = this.playerY;
 };
+
+// ---------- Karyawan dan pelanggan: diam + jalan 7 frame (menghadap kanan, kiri = cermin) ----------
+const STAFF_H = 62;
+const CUST_H = 72;
+function hashStr(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+
+function animSprite(scene, sp, st, prefix, moving, time, height) {
+  const tex = scene.textures.get('aw_anim');
+  const idle = `${prefix}_idle`;
+  if (!tex.has(idle)) return;
+  const name = moving ? `${prefix}_w${Math.floor((time + st.phase) / 95) % 7}` : idle;
+  if (!tex.has(name)) return;
+  sp.setTexture('aw_anim', name);
+  const f = tex.get(name);
+  const s = height / 231;
+  sp.setDisplaySize(f.width * s, f.height * s);
+  sp.setAngle(0);
+}
+
+const update0 = WorldScene.prototype.update;
+WorldScene.prototype.update = function update(time, delta) {
+  update0.call(this, time, delta);
+  if (!this.heroAnim) return;
+  for (const [, n] of this.crewNpc) {
+    const st = n.ha || (n.ha = { x: n.x, y: n.y, phase: Math.random() * 400 });
+    const moving = Math.hypot(n.x - st.x, n.y - st.y) > 0.05;
+    st.x = n.x; st.y = n.y;
+    animSprite(this, n.sprite, st, `st_${n.m.type}`, moving, time, STAFF_H);
+    n.sprite.y = n.y;
+  }
+  for (const c of this.customers) {
+    if (!c.ha) c.ha = { x: c.x, y: c.y, phase: Math.random() * 400, sheet: 'abcd'[hashStr(c.sprite.texture.key) % 4] };
+    const st = c.ha;
+    const moving = Math.hypot(c.x - st.x, c.y - st.y) > 0.05;
+    st.x = c.x; st.y = c.y;
+    animSprite(this, c.sprite, st, `cu_${st.sheet}`, moving, time, CUST_H);
+  }
+};

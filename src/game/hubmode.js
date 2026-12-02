@@ -112,8 +112,8 @@ WorldScene.prototype._fitCamera = function _fitCamera() {
   const w = this.scale.width;
   const h = this.scale.height;
   const R = this._rect ? this._rect() : { x: 0, y: 0, w: WORLD.w, h: WORLD.h };
-  const z = Math.max(Math.min(w / VIEW_W, h / VIEW_MIN_H), h / R.h, w / R.w);
-  cam.setBounds(R.x, R.y, R.w, R.h);
+  const z = this.place === 'hub' || this.place === 'world' ? Math.max(Math.min(w / VIEW_W, h / VIEW_MIN_H), h / R.h, w / R.w) : Math.max(Math.min(w / VIEW_W, h / VIEW_MIN_H), w / R.w);
+  if (this.place === 'hub' || this.place === 'world') cam.setBounds(R.x, R.y, R.w, R.h); else cam.setBounds(R.x - 3000, R.y - 3000, R.w + 6000, R.h + 6000);
   cam.setZoom(z);
   this.baseZoom = z;
   this.tint.setSize(w, h);
@@ -143,12 +143,28 @@ WorldScene.prototype.setPlace = function setPlace(place, spawn, instant = false)
     this.player.x = s.x; this.playerY = s.y;
   }
   this.player.setDisplaySize(hub ? 36 : 44, hub ? 56 : 68);
+  this._drawMask();
   this._fitCamera();
   this.camPos = { x: this.player.x, y: this.playerY - 40 };
   this._clampCam();
   this.cameras.main.centerOn(this.camPos.x, this.camPos.y);
   this._syncPlaceBtn();
   if (!instant) this._zoneT = 0;
+};
+
+// Di luar kotak tempat (toko/kebun) ditutup warna gelap sampai gambar interior tersedia
+WorldScene.prototype._drawMask = function _drawMask() {
+  if (!this.maskG) this.maskG = this.add.graphics().setDepth(9200);
+  const g = this.maskG;
+  g.clear();
+  if (this.place === 'hub' || this.place === 'world') return;
+  const R = this._rect();
+  g.fillStyle(0x2b1d12, 1);
+  const B = 3000;
+  g.fillRect(R.x - B, R.y - B, R.w + 2 * B, B);
+  g.fillRect(R.x - B, R.y + R.h, R.w + 2 * B, B);
+  g.fillRect(R.x - B, R.y, B, R.h);
+  g.fillRect(R.x + R.w, R.y, B, R.h);
 };
 
 WorldScene.prototype._syncPlaceBtn = function _syncPlaceBtn() {

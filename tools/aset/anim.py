@@ -37,22 +37,40 @@ def bbox(imgs):
         ys, xs = np.where(im[..., 3] > 20)
         if len(ys): y0 = min(y0, ys.min()); y1 = max(y1, ys.max()); x0 = min(x0, xs.min()); x1 = max(x1, xs.max())
     return x0, y0, x1 + 1, y1 + 1
-frames = {}
+sheets = {}  # nama grup -> {frame: rgba}
 h1 = cells('hero_1', 4)
 want = {'hero_idle_down': (0, 0), 'hero_idle_up': (0, 4), 'hero_idle_side': (1, 0)}
 for i in range(7): want[f'hero_walk_side_{i}'] = (1, i + 1)
 for i in range(8): want[f'hero_walk_up_{i}'] = (2, i); want[f'hero_walk_down_{i}'] = (3, i)
-box = tuple(int(v) for v in bbox([h1[v] for v in want.values()]))
-print('bbox', box)
-frames.update({k: h1[v][box[1]:box[3], box[0]:box[2]] for k, v in want.items()})
-# pasang ke satu atlas (rak sederhana)
-names = list(frames); fw = box[2] - box[0]; fh = box[3] - box[1]
-cols = 8; rows = (len(names) + cols - 1) // cols
-atlas = Image.new('RGBA', (cols * fw, rows * fh), (0, 0, 0, 0)); meta = {'w': cols * fw, 'h': rows * fh, 'frames': {}}
-for i, n in enumerate(names):
-    x, y = (i % cols) * fw, (i // cols) * fh
-    atlas.paste(Image.fromarray(frames[n]), (x, y)); meta['frames'][n] = [x, y, fw, fh]
-atlas.save('public/aset/atlas_anim.webp', quality=90, method=6)
+sheets['hero'] = {k: h1[v] for k, v in want.items()}
+STAF = ['kasir', 'pramuniaga', 'badut', 'penjaga', 'satpam', 'perawat', 'petani', 'promotor', 'pedagang', 'saudagar', 'peramal']
+for sid in STAF:
+    c = cells('staf_' + sid, 3)
+    g = {f'st_{sid}_idle': c[(0, 0)]}
+    for i in range(7): g[f'st_{sid}_w{i}'] = c[(1, i + 1)]
+    sheets['st_' + sid] = g
+for k in 'abcd':
+    c = cells('pelanggan_' + k, 3)
+    g = {f'cu_{k}_idle': c[(0, 0)]}
+    for i in range(7): g[f'cu_{k}_w{i}'] = c[(1, i + 1)]
+    sheets['cu_' + k] = g
+# pasang: tiap grup dipangkas ke kotak gabungan, disusun per baris
+meta = {'frames': {}, 'scale': {}}
+placed = []; MAXW = 4096
+cx = cy = shelf = 0; W = 0
+for name, g in sheets.items():
+    box = tuple(int(v) for v in bbox(list(g.values())))
+    fw, fh = box[2] - box[0], box[3] - box[1]
+    bw, bh = 8 * fw, ((len(g) + 7) // 8) * fh
+    if cx + bw > MAXW: cx = 0; cy += shelf; shelf = 0
+    placed.append((g, box, fw, fh, cx, cy)); cx += bw; shelf = max(shelf, bh); W = max(W, cx)
+y = cy + shelf
+atlas = Image.new('RGBA', (W, y), (0, 0, 0, 0))
+for g, box, fw, fh, x0, y0 in placed:
+    for i, (n, im) in enumerate(g.items()):
+        x, yy = x0 + (i % 8) * fw, y0 + (i // 8) * fh
+        atlas.paste(Image.fromarray(im[box[1]:box[3], box[0]:box[2]]), (x, yy)); meta['frames'][n] = [x, yy, fw, fh]
+meta['w'], meta['h'] = W, y
+atlas.save('public/aset/atlas_anim.webp', quality=88, method=6)
 json.dump(meta, open('public/aset/anim.json', 'w'))
-atlas.save('/tmp/claude-0/-home-claude/d629bee7-afea-55a8-a722-3d5a308dae88/scratchpad/anim_prev.png')
-print(len(names), atlas.size)
+print(len(meta['frames']), atlas.size)
