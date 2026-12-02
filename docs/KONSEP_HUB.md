@@ -77,6 +77,12 @@ Sheet (1536x1024, 8 kolom, latar putih) sudah disimpan di `tools/aset/anim_sumbe
 3. Jalan pintas menu bawah: tetap ada lewat loading, atau pindah tempat hanya lewat peta?
 4. Karyawan kebun (petani, perawat, satpam kolam) dan pencuri saat hari berjalan: bekerja di latar tanpa tampilan (usulan), atau dipindah ke dalam toko?
 
+### Keputusan (2 Des 2026)
+1. Peta Utama: pakai gambar yang dikirim; lantai kayu depan toko ditutup kode.
+2. Pertumbuhan: waktu nyata; panen hanya di luar hari.
+3. Menu bawah: tetap ada sebagai pintasan lewat loading, terkunci saat hari berjalan.
+4. Karyawan kebun dan pencuri saat hari berjalan: bekerja di latar, hasil lewat notifikasi dan ringkasan hari.
+
 ## 8. Rencana tahap (push tiap tahap)
 - Tahap 1: manajer layar + loading + Peta Utama (pakai gambar sekarang) + Toko (dikunci saat hari). Karakter jalan 4 arah dari sheet hero.
 - Tahap 2: Pasar, Kebun (kolam + kandang), Rumah Pet (telur 1/2/3) sebagai layar sendiri.
