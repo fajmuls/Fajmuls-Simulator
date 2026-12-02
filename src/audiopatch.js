@@ -10,6 +10,7 @@ const SFX = {
   upgrade: 'SFX_Level_Up', open: 'SFX_Toko_Buka', close: 'SFX_Toko_Buka', day: 'SFX_Toko_Buka',
   telur: 'SFX_Telur_Retak', help: 'SFX_Pertolongan',
   kucing: 'SFX_Hewan_Kucing', anjing: 'SFX_Hewan_Anjing', burung: 'SFX_Hewan_Burung',
+  hatch: 'SFX_Hatch', notif: 'SFX_Notifikasi', reward: 'SFX_Reward',
 };
 const BGM = { menu: 'BGM_Menu', toko: 'BGM_Toko', petualangan: 'BGM_Petualangan' };
 
