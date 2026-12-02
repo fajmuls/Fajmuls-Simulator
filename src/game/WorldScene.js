@@ -345,7 +345,13 @@ export class WorldScene extends Phaser.Scene {
           g.lineStyle(3, 0x3b2a1c, next ? 0.8 : 0.3);
           g.strokeRoundedRect(x - w / 2, y - h / 2, w, h, 14);
           g.fillStyle(0xffffff, next ? 0.22 : 0.08).fillRoundedRect(x - w / 2, y - h / 2, w, h, 14);
-          const lab = T(this, x, y - 8, next ? 'Lahan baru' : 'Terkunci', 12, next ? '#3b2a1c' : '#7a6249').setDepth(y);
+          const gk = `hab_${hab.id}_1`;
+          if (this.habCustom && this.textures.exists(gk)) {
+            const im = this.textures.get(gk).getSourceImage();
+            const Wd = Math.min(158, w * 1.5);
+            plot.objs.push(this.add.image(x, y, gk).setDisplaySize(Wd, Wd * (im.height / im.width)).setTint(next ? 0xcccccc : 0x666666).setAlpha(next ? 0.6 : 0.32).setDepth(y - 5.5));
+          }
+          const lab = T(this, x, y - 8, next ? '+ Lahan baru' : '🔒 Terkunci', 12, next ? '#3b2a1c' : '#ffffff', { stroke: next ? '#fff6dc' : '#3b2a1c', strokeThickness: 3 }).setDepth(y);
           const price = T(this, x, y + 10, next ? (fm.slots.length >= MAX_SLOTS ? 'penuh' : (cost ? rupiah(cost) : 'gratis')) : '', 11, '#8a4b08').setDepth(y);
           plot.objs.push(g, lab, price);
           plot.buy = next && fm.slots.length < MAX_SLOTS;
@@ -850,6 +856,7 @@ export class WorldScene extends Phaser.Scene {
     }
     // lahan
     const plot = this.plots.find((p) => Math.abs(x - p.x) < p.w / 2 && Math.abs(y - p.y) < p.h / 2 + 8);
+    if (plot && plot.slot === null && !plot.buy) { this._popup(plot.x, plot.y - plot.h / 2 - 10, 'Terkunci: bangun lahan sebelumnya dulu', '#fff'); return; }
     if (plot) {
       const f = plotFront(plot.hab, plot.x, plot.y);
       this._goTo(f.x, f.y, () => this.hooks.onTapPlot?.({ slot: plot.slot, hab: plot.hab, buy: !!plot.buy }));

@@ -32,6 +32,7 @@ const hab = (id) => getHabitat(id);
 P.tapPlot = function tapPlot({ slot, hab: habId, buy }) {
   const e = this.e;
   if (buy) return this.openBuyPlot(habId);
+  if (slot === null || slot === undefined) return null;
   return this.openPlot(slot);
 };
 

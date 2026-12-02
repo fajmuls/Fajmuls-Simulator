@@ -149,6 +149,7 @@ WorldScene.prototype.setPlace = function setPlace(place, spawn, instant = false)
   }
   this.player.setDisplaySize(hub ? 36 : 44, hub ? 56 : 68);
   this._drawMask();
+  this._drawExit();
   this._fitCamera();
   this.camPos = { x: this.player.x, y: this.playerY - 40 };
   this._clampCam();
@@ -157,19 +158,45 @@ WorldScene.prototype.setPlace = function setPlace(place, spawn, instant = false)
   if (!instant) this._zoneT = 0;
 };
 
-// Di luar kotak tempat (toko/kebun) ditutup warna gelap sampai gambar interior tersedia
+// Di luar kotak tempat toko/kebun diisi warna lantai/rumput (bukan hitam) sampai gambar interior tersedia
+const MASK_COLOR = { toko: 0xe2bf84, kebun: 0x72b04a };
 WorldScene.prototype._drawMask = function _drawMask() {
   if (!this.maskG) this.maskG = this.add.graphics().setDepth(9200);
   const g = this.maskG;
   g.clear();
-  if (this.place === 'hub' || this.place === 'world') return;
+  const col = MASK_COLOR[this.place];
+  if (col === undefined) return;
   const R = this._rect();
-  g.fillStyle(0x2b1d12, 1);
+  g.fillStyle(col, 1);
   const B = 3000;
   g.fillRect(R.x - B, R.y - B, R.w + 2 * B, B);
   g.fillRect(R.x - B, R.y + R.h, R.w + 2 * B, B);
   g.fillRect(R.x - B, R.y, B, R.h);
   g.fillRect(R.x + R.w, R.y, B, R.h);
+  g.fillStyle(0x7a5230, 1);
+  g.fillRect(R.x, R.y - 6, R.w, 6);
+  g.fillRect(R.x, R.y + R.h, R.w, 6);
+};
+
+// Pintu keluar tiap tempat (ketuk untuk keluar ke Peta Utama)
+const EXIT_SPOT = { toko: { x: 700, y: 962 }, kebun: { x: 700, y: 428 }, pasar: { x: 262, y: 706 }, pet: { x: 1190, y: 714 }, balai: { x: 566, y: 332 } };
+WorldScene.prototype._drawExit = function _drawExit() {
+  if (!this.exitG) {
+    this.exitG = this.add.graphics().setDepth(9150);
+    this.exitT = this.add.text(0, 0, '🚪 Keluar', { fontFamily: "'Trebuchet MS',system-ui,sans-serif", fontSize: '12px', fontStyle: 'bold', color: '#fff6dc', stroke: '#3b2a1c', strokeThickness: 4 }).setOrigin(0.5, 1).setDepth(9151);
+  }
+  const g = this.exitG; g.clear();
+  const e = EXIT_SPOT[this.place];
+  this.exitT.setVisible(!!e);
+  if (!e) return;
+  const x = e.x; const y = e.y + 12;
+  g.fillStyle(0x3b2a1c, 0.25).fillEllipse(x, y + 2, 64, 14);
+  g.fillStyle(0xb9854a, 1).fillRoundedRect(x - 22, y - 50, 44, 50, { tl: 22, tr: 22, bl: 3, br: 3 });
+  g.lineStyle(3, 0x3b2a1c, 1).strokeRoundedRect(x - 22, y - 50, 44, 50, { tl: 22, tr: 22, bl: 3, br: 3 });
+  g.fillStyle(0x7a4a22, 1).fillRoundedRect(x - 15, y - 42, 30, 42, { tl: 15, tr: 15, bl: 2, br: 2 });
+  g.fillStyle(0xffd24a, 1).fillCircle(x + 8, y - 20, 3);
+  g.fillStyle(0xd94b3d, 0.9).fillRoundedRect(x - 20, y + 1, 40, 7, 2);
+  this.exitT.setPosition(x, y - 52);
 };
 
 WorldScene.prototype._syncPlaceBtn = function _syncPlaceBtn() {
@@ -258,6 +285,8 @@ const tap0 = WorldScene.prototype._onTap;
 WorldScene.prototype._onTap = function _onTap(x, y) {
   if (this.place === 'world') return tap0.call(this, x, y);
   if (this.moving) return;
+  const ex = EXIT_SPOT[this.place];
+  if (ex && Math.hypot(x - ex.x, y - (ex.y - 20)) < 48) { this._goTo(ex.x, ex.y - 6, () => this.leavePlace()); return; }
   if (hl(this.place) && this.place !== 'hub') { const R = this._rect(); if (inRect(x, y, [R.x, R.y, R.w, R.h])) this._goTo(x, y); return; }
   if (this.place !== 'hub') return tap0.call(this, x, y);
   const hit = HUB_TARGETS.find((t) => inRect(x, y, t.rect));
