@@ -214,7 +214,7 @@ export class UI {
   // ---------- Tutorial ----------
   tutorialSteps() {
     return [
-      { mid: true, title: 'Selamat datang di Pasar Satwa!', text: 'Dunia ini satu peta besar: Pasar di kiri, Kebun di tengah, Pet di kanan, Toko di atas. Geser layar untuk melihat sekeliling, ketuk tempat untuk berjalan ke sana.' },
+      { mid: true, title: 'Selamat datang di Pasar Satwa!', text: 'Ini Peta Utama. Ketuk Toko, Pasar, Pet, Balai, atau Kebun untuk berjalan ke sana; masuk Toko atau Kebun lewat layar loading. Hari hanya berjalan di dalam Toko dan kamu tidak bisa keluar sebelum hari selesai.' },
       { el: () => this.tabs.pasar, title: '1. Belanja di Pasar', text: 'Beli bibit atau anak hewan dan pakan. Pakan mahal membuat hewan lebih besar dan lebih mungkin langka.' },
       { el: () => this.tabs.kebun, title: '2. Tanam di Kebun', text: 'Ketuk lahan kosong, pilih bibit, jumlah, dan pakan, lalu tunggu tumbuh. Saat tanda seru muncul, ketuk lahan itu untuk panen. Hewan disimpan di gudang; bila penuh, panen tertahan.' },
       { el: () => this.tabs.pet, title: '3. Pet', text: 'Tetaskan telur untuk mendapat pet. Pet yang dipasang menemanimu di toko dan memberi buff.' },
