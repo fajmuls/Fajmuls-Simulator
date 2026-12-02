@@ -43,7 +43,7 @@ WorldScene.prototype._movePlayer = function _movePlayer(time, dt) {
     frame = `hero_walk_${ha.dir}_${Math.floor(time / (1000 / WALK_FPS)) % n}`;
   } else frame = `hero_idle_${ha.dir}`;
   this.player.setTexture('aw_anim', frame);
-  const H = this.place === 'hub' ? 64 : 82;
+  const H = ['hub', 'pasar', 'pet', 'balai'].includes(this.place) ? 64 : 82;
   this.player.setDisplaySize(H * ha.ratio, H);
   this.player.setAngle(0);
   this.player.y = this.playerY;

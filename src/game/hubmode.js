@@ -18,8 +18,13 @@ export const PLACE_RECT = {
   hub: { x: 0, y: 0, w: 1400, h: 1000 },
   toko: { x: 440, y: 640, w: 520, h: 350 },
   kebun: { x: 0, y: 0, w: 1400, h: 450 },
+  pasar: { x: 0, y: 400, w: 420, h: 330 },
+  pet: { x: 980, y: 400, w: 420, h: 330 },
+  balai: { x: 440, y: 0, w: 520, h: 345 },
 };
-const PLACE_LABEL = { hub: 'Peta Utama', toko: 'Toko', kebun: 'Kebun' };
+const HUBLIKE = new Set(['hub', 'pasar', 'pet', 'balai']);
+const hl = (p) => HUBLIKE.has(p);
+const PLACE_LABEL = { hub: 'Peta Utama', toko: 'Toko', kebun: 'Kebun', pasar: 'Pasar', pet: 'Rumah Pet', balai: 'Balai' };
 
 // Titik berdiri di hub (cocok dengan gambar peta_hub.webp 1400x1000)
 export const HUB_SPOTS = {
@@ -60,7 +65,7 @@ const HUB_TARGETS = [
 ];
 const inRect = (x, y, [rx, ry, rw, rh]) => x >= rx && x <= rx + rw && y >= ry && y <= ry + rh;
 
-const destOf = (id) => (id === 'kolam' || id === 'kandang' || id === 'kebun' ? 'kebun' : id === 'toko' ? 'toko' : 'hub');
+const destOf = (id) => (id === 'kolam' || id === 'kandang' || id === 'kebun' ? 'kebun' : id === 'toko' ? 'toko' : id === 'pasar' ? 'pasar' : id === 'pet' ? 'pet' : id === 'kantor' ? 'balai' : 'hub');
 
 // ---------- Layar loading antar tempat ----------
 let loadEl = null;
@@ -131,10 +136,10 @@ WorldScene.prototype._clampCam = function _clampCam() {
 
 WorldScene.prototype.setPlace = function setPlace(place, spawn, instant = false) {
   this.place = place;
-  const hub = place === 'hub';
+  const hub = hl(place);
   this.nav = hub ? this.navHub : this.navWorld;
   this.hubImg?.setVisible(hub);
-  if (this.npc) { this.npc.setVisible(hub).setDepth(hub ? 4300 : 355); }
+  if (this.npc) { this.npc.setVisible(place === 'hub').setDepth(place === 'hub' ? 4300 : 355); }
   this.path = []; this.pathThen = null;
   if (this.dest) { this.dest.destroy(); this.dest = null; }
   if (spawn) {
@@ -170,7 +175,7 @@ WorldScene.prototype._drawMask = function _drawMask() {
 WorldScene.prototype._syncPlaceBtn = function _syncPlaceBtn() {
   const b = this.placeBtn;
   if (!b) return;
-  const show = this.place === 'toko' || this.place === 'kebun';
+  const show = this.place !== 'hub' && this.place !== 'world';
   b.style.display = show ? '' : 'none';
   const locked = this.dayActive && this.place === 'toko';
   b.textContent = locked ? '🔒 Hari berjalan' : '🗺️ Ke Peta';
@@ -201,7 +206,8 @@ WorldScene.prototype.enterPlace = function enterPlace(place, spawn, then) {
 WorldScene.prototype.leavePlace = function leavePlace() {
   if (this.place === 'world' || this.place === 'hub') return;
   if (this.dayActive && this.place === 'toko') { this._popup(this.player.x, this.playerY - 90, 'Selesaikan hari dulu', '#ffd0d0'); return; }
-  this.enterPlace('hub', this.place === 'toko' ? HUB_SPOTS.toko : (this.player.x < 700 ? HUB_SPOTS.kolam : HUB_SPOTS.kandang));
+  const back = this.place === 'toko' ? HUB_SPOTS.toko : this.place === 'kebun' ? (this.player.x < 700 ? HUB_SPOTS.kolam : HUB_SPOTS.kandang) : HUB_SPOTS[this.place === 'balai' ? 'kantor' : this.place];
+  this.enterPlace('hub', back);
 };
 
 const travel0 = WorldScene.prototype.travelTo;
@@ -214,7 +220,8 @@ WorldScene.prototype.travelTo = function travelTo(id, then) {
     if (dest === 'hub') {
       const s = HUB_SPOTS[id] || HUB_SPOTS.plaza;
       this._goTo(s.x, s.y, then);
-    } else travel0.call(this, id, then);
+    } else if (hl(dest)) then?.();
+    else travel0.call(this, id, then);
     return;
   }
   const spawn = dest === 'toko' ? SPOTS.start : dest === 'kebun' ? (id === 'kandang' ? SPOTS.kandang : SPOTS.kolam) : (id === 'toko' ? HUB_SPOTS.toko : (HUB_SPOTS[id] || HUB_SPOTS.plaza));
@@ -237,7 +244,7 @@ WorldScene.prototype._finishDay = function _finishDay() {
 const zone0 = WorldScene.prototype.currentHub;
 WorldScene.prototype.currentHub = function currentHub() {
   if (this.place === 'world') return zone0.call(this);
-  return this.place === 'kebun' ? 'kebun' : this.place === 'toko' ? 'toko' : 'luar';
+  return this.place === 'kebun' ? 'kebun' : this.place === 'toko' ? 'toko' : this.place === 'pasar' ? 'pasar' : this.place === 'pet' ? 'pet' : this.place === 'balai' ? 'kantor' : 'luar';
 };
 WorldScene.prototype._trackZone = function _trackZone(time) {
   if (time - this._zoneT < 200) return;
@@ -251,6 +258,7 @@ const tap0 = WorldScene.prototype._onTap;
 WorldScene.prototype._onTap = function _onTap(x, y) {
   if (this.place === 'world') return tap0.call(this, x, y);
   if (this.moving) return;
+  if (hl(this.place) && this.place !== 'hub') { const R = this._rect(); if (inRect(x, y, [R.x, R.y, R.w, R.h])) this._goTo(x, y); return; }
   if (this.place !== 'hub') return tap0.call(this, x, y);
   const hit = HUB_TARGETS.find((t) => inRect(x, y, t.rect));
   if (hit) {
@@ -258,7 +266,8 @@ WorldScene.prototype._onTap = function _onTap(x, y) {
     const go = () => {
       if (hit.id === 'toko') this.travelTo('toko');
       else if (hit.id === 'kolam' || hit.id === 'kandang') this.travelTo(hit.id);
-      else this.hooks.onTapBuilding?.(hit.id);
+      else if (hit.id === 'npc') this.hooks.onTapBuilding?.(hit.id);
+      else this.travelTo(hit.id, () => this.hooks.onTapBuilding?.(hit.id));
     };
     this._goTo(s.x, s.y, go);
     return;
@@ -270,7 +279,7 @@ WorldScene.prototype._onTap = function _onTap(x, y) {
 const move0 = WorldScene.prototype._movePlayer;
 WorldScene.prototype._movePlayer = function _movePlayer(time, dt) {
   move0.call(this, time, dt);
-  if (this.place === 'hub') {
+  if (hl(this.place)) {
     this.player.setDepth(5000 + this.playerY);
     if (this.dest) this.dest.setDepth(4001);
   }
@@ -278,7 +287,7 @@ WorldScene.prototype._movePlayer = function _movePlayer(time, dt) {
 const pets0 = WorldScene.prototype._updatePets;
 WorldScene.prototype._updatePets = function _updatePets(time, dt) {
   pets0.call(this, time, dt);
-  if (this.place === 'hub') for (const s of this.petSprites) { s.img.setDepth(5001 + s.img.y); s.ring.setDepth(4999 + s.img.y); }
+  if (hl(this.place)) for (const s of this.petSprites) { s.img.setDepth(5001 + s.img.y); s.ring.setDepth(4999 + s.img.y); }
 };
 
 // Muat gambar hub
