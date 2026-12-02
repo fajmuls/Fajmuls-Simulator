@@ -6,6 +6,7 @@
 import { WorldScene } from './WorldScene.js';
 import './asetworld.js';
 import './hubmode.js';
+import './heroanim.js';
 import { SPOTS } from './worldmap.js';
 import { HABITATS, HAB_LEVEL_CAPS, PET_KINDS, habZone, getHabitat } from '../core/farm.js';
 import { habSVG, habKey } from '../art.habs.js';
