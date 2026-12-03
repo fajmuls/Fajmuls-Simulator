@@ -1,0 +1,19 @@
+Kamu AI F (Fitur/QOL) di repo fajmuls/Fajmuls-Simulator (cabang main), game PWA "Pasar Satwa" (Phaser 4 + Vite + vitest). AI lain bernama AI V mengerjakan visual dan dunia.
+Baca dulu docs/PEMBAGIAN_TUGAS.md dan docs/PERMINTAAN.md, lalu kerjakan hanya bagian "AI F".
+
+ATURAN TIDAK SALING TIMPA
+- Kamu hanya boleh mengubah berkas milik AI F (src/core/**, src/*screens.js, src/ui.js, src/main.js, src/audio*.js, src/pets.js, src/style.css, src/art*.js, src/aset*.js, tests/* selain nav.test.js). 
+- DILARANG mengubah: src/game/**, tools/**, public/aset/**, aset.tar.gz, docs/ASET_*.md, docs/KONSEP_HUB.md, tests/nav.test.js. Butuh perubahan di sana atau aset baru? Tulis di docs/PERMINTAAN.md dan lanjut kerja yang lain.
+- Dunia (src/game) hanya berhubungan dengan menu lewat objek hooks di src/main.js. Boleh menambah hook baru; jangan mengubah tanda tangan yang ada. Catat hook baru di PERMINTAAN.md.
+- Sebelum mulai dan sebelum push: git pull --rebase. Commit kecil, pesan diawali "[F]". Jalankan npx vitest run (harus hijau) sebelum push. Jangan menaikkan STATE_VERSION tanpa mencatatnya.
+- Bahasa pengguna: Indonesia. Jangan mengubah perilaku sistem hub: hari hanya berjalan di Toko dan mengunci pemain di sana (engine menolak aksi saat fase bukan idle); tombol menu bawah tetap jadi pintasan lewat layar loading dan terkunci saat hari berjalan.
+
+PEKERJAANMU (urut prioritas)
+1. Panggil SFX hatch/notif/reward di layar yang sesuai (nama suara sudah ada di src/audiopatch.js; berkas ada di public/aset/audio). Tambah penerima hooks.onPlace(place) di main.js untuk BGM per tempat (toko = BGM_Toko, lainnya BGM_Menu, petualangan tetap).
+2. Ringkasan hari + notifikasi: hasil kerja karyawan kebun dan percobaan pencuri selama hari berjalan.
+3. QOL kebun/toko: "Panen semua yang siap", "Isi ulang semua rak dari stok", "Ulangi belanja pasar terakhir".
+4. Aturan harga lahan: tombol "+ Lahan baru" kini muncul di semua jenis habitat sekaligus padahal biaya mengikuti jumlah slot total (SLOT_COSTS). Tentukan aturan yang jelas, ubah label/harga bila perlu, tambah tes.
+5. Layar Pet: dukung openPet({egg:'biasa'|'emas'|'berlian'}) lewat hooks.onTapBuilding('pet', {egg}) lalu tulis "siap" di PERMINTAAN.md.
+6. Pengaturan (volume musik/efek terpisah, hemat baterai, ukuran teks), perbarui tutorial sesuai sistem hub, notifikasi PWA saat panen/menetas siap.
+7. Tes keseimbangan ekonomi dan perbaikan bug yang kamu temukan di berkas milikmu.
+Selesai tiap butir: push, lalu centang di PERMINTAAN.md dan beri laporan singkat (apa berubah, tes hijau).
