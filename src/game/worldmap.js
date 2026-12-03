@@ -4,10 +4,10 @@ import { CATEGORIES } from '../core/catalog.js';
 import { mulberry32 } from '../core/rng.js';
 
 export const WORLD = { w: 1400, h: 1000 };
-// Interior (gambar portrait 3:4) tiap tempat diletakkan di bidang dunia yang jauh dari peta utama, sehingga
+// Interior (gambar portrait 2:3) tiap tempat diletakkan di bidang dunia yang jauh dari peta utama, sehingga
 // tidak tercampur dengan objek dunia lama. Pecahan (0..1) mengacu ke gambar interior.
 export const IW = 520;
-export const IH = 693;
+export const IH = 780; // gambar interior 2:3 (1040x1560)
 export const INTERIOR = { toko: { x: 2000, y: 0 }, kebun: { x: 2700, y: 0 }, pasar: { x: 3400, y: 0 }, pet: { x: 4100, y: 0 }, balai: { x: 4800, y: 0 } };
 export const NAV_W = 5400;
 export const ipt = (place, fx, fy) => ({ x: Math.round(INTERIOR[place].x + fx * IW), y: Math.round(fy * IH) });
@@ -27,38 +27,53 @@ export const YARDS = { pasar: { x: 56, y: 552, w: 316, h: 290 }, pet: { x: 1030,
 export const GATES = { kolam: { x: 330, w: 60 }, kandang: { x: 1090, w: 60 } }; // celah di dinding bawah (y=430)
 
 // Tiap jenis tempat punya 2 lahan. Kunci = id habitat (lihat HABITATS di core/farm.js).
-export const PLOTS = {
-  kolam: [[2840, 117], [3080, 117]],
-  kebun: [[2840, 207], [3080, 207]],
-  kecil: [[2840, 310], [3080, 310]],
-  burung: [[2840, 419], [3080, 419]],
-  reptil: [[2840, 530], [3080, 530]],
-};
+export const PLOTS = (() => {
+  // pusat lahan = pecahan gambar interior_kebun (lihat docs/ASET_V3.md, hasil ukur gambar V3)
+  const P = (fx, fy) => [Math.round(INTERIOR.kebun.x + fx * IW), Math.round(fy * IH)];
+  return {
+    kolam: [P(0.35, 0.154), P(0.758, 0.174)],
+    kebun: [P(0.263, 0.236), P(0.754, 0.264)],
+    kecil: [P(0.242, 0.347), P(0.775, 0.379)],
+    burung: [P(0.24, 0.472), P(0.785, 0.49)],
+    reptil: [P(0.247, 0.646), P(0.792, 0.679)],
+  };
+})();
+// Dua petak batu cadangan di gambar kebun (belum dipakai jenis apa pun): ditutup kode dengan tanda "Segera"
+export const EXTRA_PLOTS = [[0.235, 0.778], [0.783, 0.818]].map(([fx, fy]) => [Math.round(INTERIOR.kebun.x + fx * IW), Math.round(fy * IH)]);
+export const EXTRA_SIZE = [172, 70];
 export const PLOT_SIZE = {
-  kolam: [150, 58], kebun: [170, 56], kecil: [172, 72], burung: [166, 70], reptil: [170, 58],
+  kolam: [150, 50], kebun: [170, 50], kecil: [178, 70], burung: [168, 66], reptil: [168, 60],
 };
-// Lahan berjajar di kiri/kanan jalan tengah kebun: berdiri di jalan, di sisi lahan
-export const plotFront = (hab, x, y) => ({ x: x < INTERIOR.kebun.x + IW / 2 ? INTERIOR.kebun.x + IW / 2 - 26 : INTERIOR.kebun.x + IW / 2 + 26, y: y + 6 });
+// Titik berdiri di jalan setapak, di sisi lahan (pecahan gambar kebun): [kiri, kanan]
+const STAND = {
+  kolam: [[0.545, 0.175], [0.55, 0.19]], kebun: [[0.49, 0.25], [0.545, 0.275]], kecil: [[0.485, 0.36], [0.55, 0.395]],
+  burung: [[0.52, 0.49], [0.575, 0.53]], reptil: [[0.53, 0.665], [0.575, 0.69]],
+};
+export const plotFront = (hab, x) => {
+  const side = x < INTERIOR.kebun.x + IW / 2 ? 0 : 1;
+  const f = (STAND[hab] || STAND.kecil)[side];
+  return { x: Math.round(INTERIOR.kebun.x + f[0] * IW), y: Math.round(f[1] * IH) };
+};
 
-export const RACK_Y = 347;
-export const rackX = (i) => INTERIOR.toko.x + 92 + i * 84;
-export const QUEUE_Y = 502;
-export const ROAD_Y = 596;
-export const ENTRY_X = INTERIOR.toko.x + 276;
+export const RACK_Y = 345;
+export const rackX = (i) => INTERIOR.toko.x + 120 + i * 72;
+export const QUEUE_Y = 520;
+export const ROAD_Y = 736;
+export const ENTRY_X = INTERIOR.toko.x + 262;
 export const slotX = (k) => INTERIOR.toko.x + 392 - k * 58;
-export const COUNTER = { x: INTERIOR.toko.x + 416, y: 444 };
-export const THIEF_ENTRY = { x: INTERIOR.kebun.x + 260, y: 620 };
+export const COUNTER = { x: INTERIOR.toko.x + 414, y: 452 };
+export const THIEF_ENTRY = { x: INTERIOR.kebun.x + 262, y: 690 };
 
 export const SPOTS = {
-  kolam: { x: 2960, y: 600 },
-  kandang: { x: 2960, y: 600 },
+  kolam: { x: 2960, y: 640 },
+  kandang: { x: 2960, y: 640 },
   toko: { x: 700, y: 842 },
   pasar: { x: 250, y: 742 },
   pet: { x: 1150, y: 742 },
   kantor: { x: 700, y: 262 },
   npc: { x: 650, y: 392 },
   plaza: { x: 700, y: 470 },
-  start: { x: 2276, y: 554 },
+  start: { x: 2262, y: 620 },
 };
 
 // jalan: garis tengah (lebar digambar 72)

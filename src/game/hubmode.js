@@ -7,10 +7,12 @@
 // rak, lahan, dan karyawan tidak berubah. Bila gambar hub tidak ada, game berjalan seperti dunia lama.
 import { WorldScene } from './WorldScene.js';
 import { NavGrid } from './nav.js';
-import { SPOTS, WORLD, CELL, PAD, NAV_W, IW, IH } from './worldmap.js';
+import { SPOTS, WORLD, CELL, PAD, NAV_W, IW, IH, EXTRA_PLOTS, EXTRA_SIZE } from './worldmap.js';
 import { CATEGORIES } from '../core/catalog.js';
 import { INT_PLACES, INT_RECT, INT_FILE, INT_COLOR, INT_SPAWN, INT_EXIT, HOTSPOTS, addInteriorNav, interiorHomes } from './interiors.js';
 import { assetUrl } from '../aset.js';
+import { eggSVG, svgUri } from '../art.svg.js';
+import { EGGS } from '../core/farm.js';
 
 const VIEW_W = 520;
 const VIEW_MIN_H = 380;
@@ -24,25 +26,32 @@ const hl = (p) => p === 'hub';
 const isInt = (p) => INT_PLACES.includes(p);
 const PLACE_LABEL = { hub: 'Peta Utama', toko: 'Toko', kebun: 'Kebun', pasar: 'Pasar', pet: 'Rumah Pet', balai: 'Balai' };
 
-// Titik berdiri di hub (cocok dengan gambar peta_hub.webp 1400x1000)
+// Peta Utama (peta_hub.webp, 1400x1000). Koordinat diukur dari gambar V3 dalam satuan tampilan 1000x714; V = 1,4 ke dunia.
+const V = 1.4;
+const vp = ([x, y]) => ({ x: Math.round(x * V), y: Math.round(y * V) });
+const vr = ([x, y, w, h]) => [x, y, w, h].map((n) => Math.round(n * V));
+// Titik berdiri di depan pintu/tepi tiap tempat
 export const HUB_SPOTS = {
-  toko: { x: 703, y: 668 }, pasar: { x: 262, y: 648 }, pet: { x: 1190, y: 692 }, kantor: { x: 703, y: 270 },
-  npc: { x: 650, y: 410 }, plaza: { x: 703, y: 420 }, kolam: { x: 270, y: 400 }, kandang: { x: 1140, y: 400 },
+  toko: vp([500, 662]), pasar: vp([205, 495]), pet: vp([822, 495]), kantor: vp([500, 266]),
+  npc: vp([385, 442]), plaza: vp([500, 418]), kolam: vp([200, 252]), kandang: vp([805, 254]),
 };
+// Posisi Pak Pasar di peta utama (kaki karakter)
+export const HUB_NPC = vp([340, 432]);
 
-// Penghalang hub: [x, y, w, h]
+// Penghalang hub (satuan tampilan, dikalikan V): bangunan, pagar, pohon di tepi
 const HUB_RECTS = [
-  [-60, -60, 1520, 70], [-60, 975, 700, 90], [770, 975, 700, 90], [-60, -60, 40, 1120], [1385, -60, 80, 1120],
-  [520, 0, 360, 250], // balai
-  [50, 115, 430, 272], [930, 115, 430, 272], // kolam dan kebun berpagar
-  [25, 425, 325, 190], // lapak pasar
-  [1060, 425, 285, 225], // rumah pet
-  [520, 455, 360, 198], // toko
-  [400, 690, 85, 270], [940, 680, 60, 250], [250, 840, 235, 140], [940, 840, 450, 140], [1230, 700, 160, 280], [0, 890, 250, 100],
-  [0, 330, 40, 240], [0, 640, 100, 250], [1330, 400, 70, 300],
-  [800, 262, 62, 80], // papan petunjuk
-];
-const HUB_CIRCLES = [[703, 318, 62], [515, 215, 14], [888, 215, 14], [520, 290, 24], [520, 355, 24], [905, 290, 24], [900, 360, 24]];
+  [-40, -40, 1100, 165], // pegunungan dan hutan atas
+  [365, 0, 270, 242], // balai
+  [0, 125, 340, 112], // gerbang kebun kiri
+  [690, 100, 310, 138], // gerbang kandang kanan
+  [0, 235, 55, 480], // hutan kiri
+  [35, 285, 265, 190], // lapak pasar
+  [690, 265, 295, 215], // rumah pet
+  [345, 455, 320, 180], [440, 420, 120, 40], // toko (badan dan puncak atap)
+  [925, 240, 75, 474], [800, 640, 200, 74], [0, 480, 125, 234], [0, 700, 1000, 20],
+].map(vr);
+// Lampu taman, air mancur, semak
+const HUB_CIRCLES = [[318, 330, 13], [685, 330, 13], [360, 468, 13], [655, 468, 13], [358, 228, 13], [642, 228, 13], [500, 322, 62], [230, 665, 22]].map(([x, y, r]) => [Math.round(x * V), Math.round(y * V), Math.round(r * V)]);
 
 export function buildHubNav() {
   const nav = new NavGrid(NAV_W, WORLD.h, CELL);
@@ -54,13 +63,13 @@ export function buildHubNav() {
 
 // Area ketuk di hub -> tujuan
 const HUB_TARGETS = [
-  { id: 'toko', rect: [520, 455, 360, 198], spot: 'toko' },
-  { id: 'pasar', rect: [25, 425, 325, 215], spot: 'pasar' },
-  { id: 'pet', rect: [1060, 425, 285, 250], spot: 'pet' },
-  { id: 'kantor', rect: [520, 0, 360, 262], spot: 'kantor' },
-  { id: 'npc', rect: [610, 340, 70, 80], spot: 'npc' },
-  { id: 'kolam', rect: [50, 115, 430, 280], spot: 'kolam' },
-  { id: 'kandang', rect: [930, 115, 430, 280], spot: 'kandang' },
+  { id: 'npc', rect: vr([310, 385, 60, 60]), spot: 'npc' },
+  { id: 'toko', rect: vr([345, 420, 320, 235]), spot: 'toko' },
+  { id: 'pasar', rect: vr([35, 285, 265, 210]), spot: 'pasar' },
+  { id: 'pet', rect: vr([690, 265, 295, 230]), spot: 'pet' },
+  { id: 'kantor', rect: vr([365, 0, 270, 262]), spot: 'kantor' },
+  { id: 'kolam', rect: vr([0, 100, 340, 150]), spot: 'kolam' },
+  { id: 'kandang', rect: vr([690, 60, 310, 190]), spot: 'kandang' },
 ];
 const inRect = (x, y, [rx, ry, rw, rh]) => x >= rx && x <= rx + rw && y >= ry && y <= ry + rh;
 
@@ -106,6 +115,15 @@ function initPlaces(scene) {
     b.addEventListener('click', () => scene.leavePlace());
     host.append(b);
     scene.placeBtn = b;
+  }
+  // Pak Pasar berdiri di jalan dekat alun-alun; tanda seru ikut dipindah
+  if (scene.npc) {
+    scene.npc.setPosition(HUB_NPC.x, HUB_NPC.y);
+    if (scene.npcMark) {
+      scene.tweens.killTweensOf(scene.npcMark);
+      scene.npcMark.setPosition(HUB_NPC.x, HUB_NPC.y - 80);
+      scene.tweens.add({ targets: scene.npcMark, y: HUB_NPC.y - 88, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
   }
   scene.setPlace('hub', HUB_SPOTS.toko, true);
 }
@@ -203,9 +221,10 @@ WorldScene.prototype._drawInterior = function _drawInterior() {
     g.lineStyle(2, 0x3b2a1c, 1).strokeRoundedRect(q.x - w / 2, q.y - 12, w, 22, 6);
     this.add.text(q.x, q.y - 1, text, { fontFamily: FONT, fontSize: '12px', fontStyle: 'bold', color: '#fff6dc', stroke: '#3b2a1c', strokeThickness: 3 }).setOrigin(0.5).setDepth(q.y + 3);
   };
-  sign('pasar', 0.26, 0.39, '🌾 Pakan', 84);
-  sign('pasar', 0.74, 0.39, '🐾 Hewan', 84);
-  sign('pasar', 0.5, 0.215, '🧪 Ramuan', 92);
+  // tanda tiga lapak pasar: papan nama di atas tiap alas (alas dan atap sudah ada di gambar V3)
+  sign('pasar', 0.25, 0.425, '🌾 Pakan', 84);
+  sign('pasar', 0.77, 0.425, '🐾 Hewan', 84);
+  sign('pasar', 0.51, 0.255, '🧪 Ramuan', 92);
   // lapak pasar: meja dengan dagangan (ikon barang yang sudah ada di game)
   const stall = (fx, fy, icons, w) => {
     const q = at('pasar', fx, fy);
@@ -221,20 +240,25 @@ WorldScene.prototype._drawInterior = function _drawInterior() {
       this.add.image(x, q.y - 14, k).setOrigin(0.5, 1).setDisplaySize(28, 28).setDepth(q.y + 1);
     });
   };
-  stall(0.26, 0.5, ['icon_cacing', 'icon_jangkrik', 'icon_pelet'], 112);
-  stall(0.74, 0.5, ['icon_lele', 'icon_mas', 'icon_hamster'], 112);
-  stall(0.5, 0.275, ['icon_voer', 'icon_pelet'], 90);
-  // telur di rumah pet (tiga tingkat), melayang pelan
-  const EGGS = [{ fx: 0.2, fy: 0.46, c: 0xfff3d6, e: 0xc9a66b, n: 'Biasa' }, { fx: 0.5, fy: 0.415, c: 0xffd84d, e: 0xb8860b, n: 'Emas' }, { fx: 0.805, fy: 0.465, c: 0x8fe3ff, e: 0x2b7fb8, n: 'Berlian' }];
+  stall(0.25, 0.505, ['icon_cacing', 'icon_jangkrik', 'icon_pelet'], 112);
+  stall(0.77, 0.505, ['icon_lele', 'icon_mas', 'icon_hamster'], 112);
+  stall(0.51, 0.315, ['icon_voer', 'icon_pelet'], 90);
+  // petak batu cadangan di kebun: belum dipakai jenis apa pun
+  for (const [x, y] of EXTRA_PLOTS) {
+    const [w, h] = EXTRA_SIZE;
+    const g = this.add.graphics().setDepth(y + 1);
+    g.fillStyle(0x1d1208, 0.5).fillRoundedRect(x - w / 2, y - h / 2, w, h, 8);
+    this.add.text(x, y, '🌱 Segera', { fontFamily: FONT, fontSize: '12px', fontStyle: 'bold', color: '#fff6dc', stroke: '#3b2a1c', strokeThickness: 3 }).setOrigin(0.5).setDepth(y + 2);
+  }
+  // telur di rumah pet (tiga tingkat), diletakkan di bantalan alas dan melayang pelan. Sprite telur yang sudah ada di game.
+  const EGGS = [{ fx: 0.21, fy: 0.483, k: 'egg_telur', n: 'Biasa' }, { fx: 0.503, fy: 0.439, k: 'egg_emas', n: 'Emas' }, { fx: 0.803, fy: 0.487, k: 'egg_berlian', n: 'Berlian' }];
   EGGS.forEach((o, i) => {
     const q = at('pet', o.fx, o.fy);
-    const g = this.add.graphics().setDepth(q.y + 4);
-    g.fillStyle(0x3b2a1c, 0.25).fillEllipse(q.x, q.y + 2, 34, 9);
-    g.fillStyle(o.c, 1).fillEllipse(q.x, q.y - 14, 26, 34);
-    g.fillStyle(0xffffff, 0.55).fillEllipse(q.x - 5, q.y - 22, 7, 11);
-    g.lineStyle(2, o.e, 1).strokeEllipse(q.x, q.y - 14, 26, 34);
-    this.tweens.add({ targets: g, y: -3, duration: 900 + i * 150, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.add.text(q.x, q.y + 12, o.n, { fontFamily: FONT, fontSize: '11px', fontStyle: 'bold', color: '#fff6dc', stroke: '#3b2a1c', strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(q.y + 5);
+    if (this.textures.exists(o.k)) {
+      const img = this.add.image(q.x, q.y + 6, o.k).setOrigin(0.5, 1).setDisplaySize(40, 50).setDepth(q.y + 4);
+      this.tweens.add({ targets: img, y: img.y - 4, duration: 900 + i * 150, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+    this.add.text(q.x, q.y + 28, o.n, { fontFamily: FONT, fontSize: '11px', fontStyle: 'bold', color: '#fff6dc', stroke: '#3b2a1c', strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(q.y + 5);
   });
 };
 
@@ -376,4 +400,5 @@ WorldScene.prototype.preload = function preload() {
   preload0.call(this);
   this.load.image('aw_hub', assetUrl('peta_hub.webp'));
   for (const p of INT_PLACES) this.load.image(`aw_int_${p}`, assetUrl(INT_FILE[p]));
+  for (const e of EGGS) this.load.svg(`egg_${e.id}`, svgUri(eggSVG(e)), { scale: 2 });
 };
