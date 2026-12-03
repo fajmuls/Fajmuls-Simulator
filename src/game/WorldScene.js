@@ -365,7 +365,7 @@ export class WorldScene extends Phaser.Scene {
           plot.objs.push(...plot.occs, plot.bar, plot.mark);
           plot.objs.push(T(this, x < INTERIOR.kebun.x + 260 ? x + w / 2 - 40 : x - w / 2 + 40, y - h / 2 + 10, `Lv${fm.levels[plot.slot] || 1} · ${used}/${cap}`, 11, '#ffffff', { stroke: '#3b2a1c', strokeThickness: 3 }).setDepth(y + 35));
           if (!lots.length) {
-            const t = T(this, x, y + h / 2 - 8, 'kosong', 11, '#3b2a1c').setDepth(y + 4).setAlpha(0.55);
+            const t = T(this, x, y + 4, 'kosong', 11, '#3b2a1c').setDepth(y + 4).setAlpha(0.55);
             plot.objs.push(t);
           }
         }
