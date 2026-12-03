@@ -9,7 +9,7 @@ import { regularDef } from '../core/regulars.js';
 import { PET_KINDS } from '../core/farm.js';
 import { storyNow } from '../core/story.js';
 import {
-  WORLD, BOX, GATES, PLOTS, PLOT_SIZE, plotFront, RACK_Y, rackX, QUEUE_Y, ROAD_Y, ENTRY_X, slotX, COUNTER, SPOTS, ROADS, BUILDINGS,
+  WORLD, BOX, GATES, PLOTS, PLOT_SIZE, plotFront, RACK_Y, rackX, QUEUE_Y, ROAD_Y, ENTRY_X, slotX, COUNTER, SPOTS, ROADS, BUILDINGS, THIEF_ENTRY,
   decorSpots, buildNav, zoneOf, fenceRects, shopWalls, YARDS,
 } from './worldmap.js';
 
@@ -1012,7 +1012,7 @@ export class WorldScene extends Phaser.Scene {
     this.engine.customerLeft(c.data.id, satisfied, !satisfied && !c.slow);
     c.wp = [];
     if (c.y < ROAD_Y - 10) c.wp.push({ x: c.x, y: ROAD_Y });
-    c.wp.push({ x: ENTRY_X - 40, y: ROAD_Y });
+    c.wp.push({ x: ENTRY_X, y: ROAD_Y }, { x: ENTRY_X, y: ROAD_Y + 64 });
     c.then = () => this._remove(c);
     c.state = 'walk';
     c.leaving = true;
@@ -1080,7 +1080,7 @@ export class WorldScene extends Phaser.Scene {
     const plot = this.plots.find((p) => p.slot === pv.slot);
     if (!plot) { this.engine.resolveThief(); return; }
     const east = plot.hab === 'kandang';
-    const entry = east ? { x: 1260, y: 452 } : { x: 130, y: 452 };
+    const entry = { x: THIEF_ENTRY.x + (east ? 14 : -14), y: THIEF_ENTRY.y };
     const f = plotFront(plot.hab, plot.x, plot.y);
     const path = this.nav.find(entry.x, entry.y, f.x, f.y);
     const caught = this.engine.thiefCaught(pv.slot);

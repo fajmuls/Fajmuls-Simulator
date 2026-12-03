@@ -4,6 +4,13 @@ import { CATEGORIES } from '../core/catalog.js';
 import { mulberry32 } from '../core/rng.js';
 
 export const WORLD = { w: 1400, h: 1000 };
+// Interior (gambar portrait 3:4) tiap tempat diletakkan di bidang dunia yang jauh dari peta utama, sehingga
+// tidak tercampur dengan objek dunia lama. Pecahan (0..1) mengacu ke gambar interior.
+export const IW = 520;
+export const IH = 693;
+export const INTERIOR = { toko: { x: 2000, y: 0 }, kebun: { x: 2700, y: 0 }, pasar: { x: 3400, y: 0 }, pet: { x: 4100, y: 0 }, balai: { x: 4800, y: 0 } };
+export const NAV_W = 5400;
+export const ipt = (place, fx, fy) => ({ x: Math.round(INTERIOR[place].x + fx * IW), y: Math.round(fy * IH) });
 export const CELL = 12;
 export const PAD = 6; // ruang napas karakter terhadap dinding
 
@@ -21,35 +28,37 @@ export const GATES = { kolam: { x: 330, w: 60 }, kandang: { x: 1090, w: 60 } }; 
 
 // Tiap jenis tempat punya 2 lahan. Kunci = id habitat (lihat HABITATS di core/farm.js).
 export const PLOTS = {
-  kolam: [[172, 220], [340, 220]],
-  kebun: [[480, 150], [480, 290]],
-  kecil: [[930, 160], [930, 315]],
-  burung: [[1090, 160], [1090, 315]],
-  reptil: [[1250, 160], [1250, 315]],
+  kolam: [[2840, 117], [3080, 117]],
+  kebun: [[2840, 207], [3080, 207]],
+  kecil: [[2840, 310], [3080, 310]],
+  burung: [[2840, 419], [3080, 419]],
+  reptil: [[2840, 530], [3080, 530]],
 };
 export const PLOT_SIZE = {
-  kolam: [140, 100], kebun: [116, 80], kecil: [104, 110], burung: [104, 110], reptil: [104, 110],
+  kolam: [150, 64], kebun: [160, 62], kecil: [160, 78], burung: [156, 78], reptil: [156, 62],
 };
-export const plotFront = (hab, x, y) => ({ x, y: y + PLOT_SIZE[hab][1] / 2 + 22 });
+// Lahan berjajar di kiri/kanan jalan tengah kebun: berdiri di jalan, di sisi lahan
+export const plotFront = (hab, x, y) => ({ x: x < INTERIOR.kebun.x + IW / 2 ? INTERIOR.kebun.x + IW / 2 - 26 : INTERIOR.kebun.x + IW / 2 + 26, y: y + 6 });
 
-export const RACK_Y = 795;
-export const rackX = (i) => 532 + i * 84;
-export const QUEUE_Y = 928;
-export const ROAD_Y = 948;
-export const ENTRY_X = 300;
-export const slotX = (k) => 812 - k * 50;
-export const COUNTER = { x: 884, y: 878 };
+export const RACK_Y = 347;
+export const rackX = (i) => INTERIOR.toko.x + 92 + i * 84;
+export const QUEUE_Y = 502;
+export const ROAD_Y = 596;
+export const ENTRY_X = INTERIOR.toko.x + 276;
+export const slotX = (k) => INTERIOR.toko.x + 350 - k * 50;
+export const COUNTER = { x: INTERIOR.toko.x + 416, y: 444 };
+export const THIEF_ENTRY = { x: INTERIOR.kebun.x + 260, y: 620 };
 
 export const SPOTS = {
-  kolam: { x: 330, y: 392 },
-  kandang: { x: 1090, y: 392 },
+  kolam: { x: 2960, y: 600 },
+  kandang: { x: 2960, y: 600 },
   toko: { x: 700, y: 842 },
   pasar: { x: 250, y: 742 },
   pet: { x: 1150, y: 742 },
   kantor: { x: 700, y: 262 },
   npc: { x: 650, y: 392 },
   plaza: { x: 700, y: 470 },
-  start: { x: 700, y: 842 },
+  start: { x: 2276, y: 554 },
 };
 
 // jalan: garis tengah (lebar digambar 72)

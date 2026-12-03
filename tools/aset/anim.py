@@ -54,6 +54,20 @@ for k in 'abcd':
     g = {f'cu_{k}_idle': c[(0, 0)]}
     for i in range(7): g[f'cu_{k}_w{i}'] = c[(1, i + 1)]
     sheets['cu_' + k] = g
+for k, src in {'va': 'vip_a', 'vb': 'vip_b', 'ka': 'kolektor_a', 'kb': 'kolektor_b', 'pa': 'pelit_a', 'pb': 'pelit_b', 'an': 'anak'}.items():
+    c = cells(src, 3)
+    g = {f'cu_{k}_idle': c[(0, 0)]}
+    for i in range(7): g[f'cu_{k}_w{i}'] = c[(1, i + 1)]
+    sheets['cu_' + k] = g
+c = cells('lansia', 4)  # 2 tokoh x 2 baris; jalan 4 frame (baris kedua tiap tokoh)
+for k, r in {'la': 0, 'lb': 2}.items():
+    g = {f'cu_{k}_idle': c[(r, 0)]}
+    for i in range(4): g[f'cu_{k}_w{i}'] = c[(r + 1, i)]
+    sheets['cu_' + k] = g
+c = cells('tikus', 2)  # tikus pencuri: lari 6 frame
+g = {'tk_idle': c[(0, 0)]}
+for i, rc in enumerate([(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2)]): g[f'tk_w{i}'] = c[rc]
+sheets['tk'] = g
 # pasang: tiap grup dipangkas ke kotak gabungan, disusun per baris
 meta = {'frames': {}, 'scale': {}}
 placed = []; MAXW = 4096

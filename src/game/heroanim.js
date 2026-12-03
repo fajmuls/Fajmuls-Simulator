@@ -43,7 +43,7 @@ WorldScene.prototype._movePlayer = function _movePlayer(time, dt) {
     frame = `hero_walk_${ha.dir}_${Math.floor(time / (1000 / WALK_FPS)) % n}`;
   } else frame = `hero_idle_${ha.dir}`;
   this.player.setTexture('aw_anim', frame);
-  const H = ['hub', 'pasar', 'pet', 'balai'].includes(this.place) ? 64 : 82;
+  const H = this.place === 'hub' ? 64 : 82;
   this.player.setDisplaySize(H * ha.ratio, H);
   this.player.setAngle(0);
   this.player.y = this.playerY;
@@ -58,7 +58,8 @@ function animSprite(scene, sp, st, prefix, moving, time, height) {
   const tex = scene.textures.get('aw_anim');
   const idle = `${prefix}_idle`;
   if (!tex.has(idle)) return;
-  const name = moving ? `${prefix}_w${Math.floor((time + st.phase) / 95) % 7}` : idle;
+  if (st.n === undefined) { st.n = 0; while (st.n < 7 && tex.has(`${prefix}_w${st.n}`)) st.n++; }
+  const name = moving && st.n ? `${prefix}_w${Math.floor((time + st.phase) / 95) % st.n}` : idle;
   if (!tex.has(name)) return;
   sp.setTexture('aw_anim', name);
   const f = tex.get(name);
@@ -78,8 +79,19 @@ WorldScene.prototype.update = function update(time, delta) {
     animSprite(this, n.sprite, st, `st_${n.m.type}`, moving, time, STAFF_H);
     n.sprite.y = n.y;
   }
+  const th = this.thief;
+  if (th && this.textures.get('aw_anim').has('tk_idle')) {
+    const st = th.ha || (th.ha = { x: th.x, y: th.y, phase: 0 });
+    const moving = Math.hypot(th.x - st.x, th.y - st.y) > 0.05;
+    st.x = th.x; st.y = th.y;
+    th.sprite.clearTint();
+    animSprite(this, th.sprite, st, 'tk', moving, time, 64);
+  }
   for (const c of this.customers) {
-    if (!c.ha) c.ha = { x: c.x, y: c.y, phase: Math.random() * 400, sheet: 'abcd'[hashStr(c.sprite.texture.key) % 4] };
+    if (!c.ha) {
+      const SH = { vip: ['va', 'vb'], kolektor: ['ka', 'kb'], pelit: ['pa', 'pb'] }[c.data.type] || ['a', 'b', 'c', 'd', 'an', 'la', 'lb'];
+      c.ha = { x: c.x, y: c.y, phase: Math.random() * 400, sheet: SH[hashStr(String(c.data.id ?? c.sprite.texture.key)) % SH.length] };
+    }
     const st = c.ha;
     const moving = Math.hypot(c.x - st.x, c.y - st.y) > 0.05;
     st.x = c.x; st.y = c.y;
