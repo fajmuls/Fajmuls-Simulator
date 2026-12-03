@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { NavGrid } from '../src/game/nav.js';
-import { buildNav, PLOTS, PLOT_SIZE, plotFront, SPOTS, rackX, RACK_Y, ENTRY_X, ROAD_Y, QUEUE_Y, slotX, zoneOf, GATES, BOX } from '../src/game/worldmap.js';
+import { INT_SPAWN, INT_EXIT, addInteriorNav } from '../src/game/interiors.js';
+import { PLOTS, NAV_W, WORLD, CELL, plotFront, SPOTS, rackX, RACK_Y, ENTRY_X, ROAD_Y, QUEUE_Y, slotX, zoneOf } from '../src/game/worldmap.js';
 import { CATEGORIES } from '../src/core/catalog.js';
 
 const pathLen = (p, s) => { let a = s; let L = 0; for (const q of p) { L += Math.hypot(q.x - a.x, q.y - a.y); a = q; } return L; };
@@ -29,50 +30,37 @@ describe('NavGrid', () => {
   });
 });
 
-describe('peta dunia', () => {
-  const nav = buildNav();
-  const from = SPOTS.start;
-  const reach = (t) => {
+describe('interior tempat', () => {
+  const nav = new NavGrid(NAV_W, WORLD.h, CELL);
+  addInteriorNav(nav, CATEGORIES.length, 6);
+  const reachFrom = (from, t) => {
     const p = nav.find(from.x, from.y, t.x, t.y);
     const e = p.at(-1);
-    return e && Math.hypot(e.x - t.x, e.y - t.y) < 8;
+    return !!e && Math.hypot(e.x - t.x, e.y - t.y) < 8;
   };
-
-  it('titik berdiri penting bisa dicapai', () => {
-    for (const k of ['kolam', 'kandang', 'toko', 'pasar', 'pet', 'kantor', 'npc', 'plaza']) expect(reach(SPOTS[k]), k).toBe(true);
+  it('titik muncul tiap tempat bisa diinjak', () => {
+    for (const k of Object.keys(INT_SPAWN)) expect(nav.walkable(INT_SPAWN[k].x, INT_SPAWN[k].y), k).toBe(true);
+    expect(nav.walkable(SPOTS.start.x, SPOTS.start.y)).toBe(true);
   });
-  it('depan setiap lahan bisa dicapai', () => {
+  it('pintu keluar tiap tempat bisa dicapai dari titik muncul', () => {
+    for (const k of Object.keys(INT_EXIT)) expect(reachFrom(INT_SPAWN[k], { x: INT_EXIT[k].x, y: INT_EXIT[k].y - 10 }), k).toBe(true);
+  });
+  it('depan setiap lahan bisa dicapai dari kebun', () => {
     for (const hab of Object.keys(PLOTS)) for (const [x, y] of PLOTS[hab]) {
       const f = plotFront(hab, x, y);
       expect(nav.walkable(f.x, f.y), `${hab} ${x},${y} walkable`).toBe(true);
-      expect(reach(f), `${hab} ${x},${y} reach`).toBe(true);
+      expect(reachFrom(INT_SPAWN.kebun, f), `${hab} ${x},${y} reach`).toBe(true);
     }
   });
   it('depan setiap rak bisa dicapai', () => {
-    CATEGORIES.forEach((_, i) => expect(reach({ x: rackX(i), y: RACK_Y + 38 }), `rak ${i}`).toBe(true));
+    CATEGORIES.forEach((_, i) => expect(reachFrom(SPOTS.start, { x: rackX(i), y: RACK_Y + 38 }), `rak ${i}`).toBe(true));
   });
   it('posisi antrean pelanggan di dalam toko bisa dilayani', () => {
-    for (let k = 0; k < 7; k++) expect(reach({ x: slotX(k), y: QUEUE_Y - 48 }), `antre ${k}`).toBe(true);
+    for (let k = 0; k < 7; k++) expect(reachFrom(SPOTS.start, { x: slotX(k), y: QUEUE_Y - 48 }), `antre ${k}`).toBe(true);
   });
-  it('dinding toko menahan: dari luar harus lewat pintu', () => {
-    // garis lurus dari alun-alun ke dalam toko menembus fasad
-    expect(nav.los(560, 600, 560, 760)).toBe(false);
-    const p = nav.find(700, 470, 560, 840);
-    expect(p.length).toBeGreaterThan(1);
-    // jalur lewat pintu tengah (x≈700) atau pintu kiri bawah, tidak lurus menembus dinding
-    expect(p.some((q) => Math.abs(q.x - 700) < 30 || (q.x < 480 && q.y > 900))).toBe(true);
-    expect(pathLen(p, { x: 700, y: 470 })).toBeGreaterThan(Math.hypot(140, 370));
-  });
-  it('pagar kebun menahan, gerbang terbuka', () => {
-    const b = BOX.kolam;
-    expect(nav.walkable(100, b.y + b.h)).toBe(false);
-    expect(nav.walkable(GATES.kolam.x, b.y + b.h)).toBe(true);
-    expect(nav.walkable(GATES.kandang.x, BOX.kandang.y + BOX.kandang.h)).toBe(true);
-  });
-  it('pintu pelanggan kiri bawah terbuka', () => {
+  it('rak menghalangi garis lurus, pintu toko terbuka', () => {
+    expect(nav.walkable(rackX(1), RACK_Y - 10)).toBe(false);
     expect(nav.walkable(ENTRY_X, ROAD_Y)).toBe(true);
-    expect(nav.walkable(470, ROAD_Y)).toBe(true);
-    expect(nav.walkable(500, ROAD_Y)).toBe(true);
   });
   it('zona', () => {
     expect(zoneOf(300, 200)).toBe('kebun');
