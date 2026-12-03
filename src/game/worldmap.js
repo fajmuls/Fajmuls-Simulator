@@ -45,7 +45,7 @@ export const rackX = (i) => INTERIOR.toko.x + 92 + i * 84;
 export const QUEUE_Y = 502;
 export const ROAD_Y = 596;
 export const ENTRY_X = INTERIOR.toko.x + 276;
-export const slotX = (k) => INTERIOR.toko.x + 350 - k * 50;
+export const slotX = (k) => INTERIOR.toko.x + 392 - k * 58;
 export const COUNTER = { x: INTERIOR.toko.x + 416, y: 444 };
 export const THIEF_ENTRY = { x: INTERIOR.kebun.x + 260, y: 620 };
 

@@ -102,7 +102,7 @@ function initPlaces(scene) {
     const b = document.createElement('button');
     b.id = 'placebtn';
     b.className = 'btn small';
-    b.style.cssText = 'position:absolute;left:8px;top:8px;z-index:6;display:none';
+    b.style.cssText = 'position:absolute;right:8px;top:8px;z-index:6;display:none';
     b.addEventListener('click', () => scene.leavePlace());
     host.append(b);
     scene.placeBtn = b;
@@ -206,6 +206,24 @@ WorldScene.prototype._drawInterior = function _drawInterior() {
   sign('pasar', 0.26, 0.39, '🌾 Pakan', 84);
   sign('pasar', 0.74, 0.39, '🐾 Hewan', 84);
   sign('pasar', 0.5, 0.215, '🧪 Ramuan', 92);
+  // lapak pasar: meja dengan dagangan (ikon barang yang sudah ada di game)
+  const stall = (fx, fy, icons, w) => {
+    const q = at('pasar', fx, fy);
+    const g = this.add.graphics().setDepth(q.y);
+    g.fillStyle(0x3b2a1c, 0.25).fillEllipse(q.x, q.y + 6, w + 14, 14);
+    g.fillStyle(0x7a4a22, 1).fillRect(q.x - w / 2 + 8, q.y - 4, 8, 14).fillRect(q.x + w / 2 - 16, q.y - 4, 8, 14);
+    g.fillStyle(0xb9854a, 1).fillRoundedRect(q.x - w / 2, q.y - 18, w, 20, 5);
+    g.lineStyle(2, 0x3b2a1c, 1).strokeRoundedRect(q.x - w / 2, q.y - 18, w, 20, 5);
+    g.fillStyle(0xd9a566, 1).fillRect(q.x - w / 2 + 3, q.y - 16, w - 6, 4);
+    icons.forEach((k, i) => {
+      if (!this.textures.exists(k)) return;
+      const x = q.x - ((icons.length - 1) * 30) / 2 + i * 30;
+      this.add.image(x, q.y - 14, k).setOrigin(0.5, 1).setDisplaySize(28, 28).setDepth(q.y + 1);
+    });
+  };
+  stall(0.26, 0.5, ['icon_cacing', 'icon_jangkrik', 'icon_pelet'], 112);
+  stall(0.74, 0.5, ['icon_lele', 'icon_mas', 'icon_hamster'], 112);
+  stall(0.5, 0.275, ['icon_voer', 'icon_pelet'], 90);
   // telur di rumah pet (tiga tingkat), melayang pelan
   const EGGS = [{ fx: 0.2, fy: 0.46, c: 0xfff3d6, e: 0xc9a66b, n: 'Biasa' }, { fx: 0.5, fy: 0.415, c: 0xffd84d, e: 0xb8860b, n: 'Emas' }, { fx: 0.805, fy: 0.465, c: 0x8fe3ff, e: 0x2b7fb8, n: 'Berlian' }];
   EGGS.forEach((o, i) => {

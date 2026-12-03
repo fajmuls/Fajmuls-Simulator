@@ -342,15 +342,9 @@ export class WorldScene extends Phaser.Scene {
           const next = k === owned.length;
           const cost = SLOT_COSTS[fm.slots.length];
           const g = this.add.graphics().setDepth(y - 5);
-          g.lineStyle(3, 0x3b2a1c, next ? 0.8 : 0.3);
-          g.strokeRoundedRect(x - w / 2, y - h / 2, w, h, 14);
-          g.fillStyle(0xffffff, next ? 0.22 : 0.08).fillRoundedRect(x - w / 2, y - h / 2, w, h, 14);
-          const gk = `hab_${hab.id}_1`;
-          if (this.habCustom && this.textures.exists(gk)) {
-            const im = this.textures.get(gk).getSourceImage();
-            const Wd = Math.min(158, w * 1.5);
-            plot.objs.push(this.add.image(x, y, gk).setDisplaySize(Wd, Wd * (im.height / im.width)).setTint(next ? 0xcccccc : 0x666666).setAlpha(next ? 0.6 : 0.32).setDepth(y - 5.5));
-          }
+          g.fillStyle(next ? 0xfff2b8 : 0x1d1208, next ? 0.22 : 0.52).fillRoundedRect(x - w / 2, y - h / 2, w, h, 14);
+          g.lineStyle(3, next ? 0xffb938 : 0x3b2a1c, next ? 1 : 0.5).strokeRoundedRect(x - w / 2, y - h / 2, w, h, 14);
+          if (next) this.tweens.add({ targets: g, alpha: 0.55, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
           const lab = T(this, x, y - 8, next ? '+ Lahan baru' : '🔒 Terkunci', 12, next ? '#3b2a1c' : '#ffffff', { stroke: next ? '#fff6dc' : '#3b2a1c', strokeThickness: 3 }).setDepth(y);
           const price = T(this, x, y + 10, next ? (fm.slots.length >= MAX_SLOTS ? 'penuh' : (cost ? rupiah(cost) : 'gratis')) : '', 11, '#8a4b08').setDepth(y);
           plot.objs.push(g, lab, price);
