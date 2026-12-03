@@ -69,7 +69,7 @@ WorldScene.prototype.refreshFarm = function refreshFarm() {
     const H = getHabitat(p.hab);
     if (p.slot !== null) {
       const key = habKey(p.hab, fm.levels[p.slot] || 1);
-      const base = p.objs[0];
+      const base = p.noBase ? null : p.objs[0];
       if (base && this.textures.exists(key)) { base.setTexture(key); base.setDisplaySize(p.w, p.h); }
     }
     const name = this.add.text(p.x, p.y - p.h / 2 - 9, `${H.one} ${p.k + 1}`, {

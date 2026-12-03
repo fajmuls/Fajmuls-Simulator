@@ -35,7 +35,7 @@ export const PLOTS = {
   reptil: [[2840, 530], [3080, 530]],
 };
 export const PLOT_SIZE = {
-  kolam: [150, 64], kebun: [160, 62], kecil: [160, 78], burung: [156, 78], reptil: [156, 62],
+  kolam: [150, 58], kebun: [170, 56], kecil: [172, 72], burung: [166, 70], reptil: [170, 58],
 };
 // Lahan berjajar di kiri/kanan jalan tengah kebun: berdiri di jalan, di sisi lahan
 export const plotFront = (hab, x, y) => ({ x: x < INTERIOR.kebun.x + IW / 2 ? INTERIOR.kebun.x + IW / 2 - 26 : INTERIOR.kebun.x + IW / 2 + 26, y: y + 6 });

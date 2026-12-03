@@ -9,7 +9,7 @@ import { regularDef } from '../core/regulars.js';
 import { PET_KINDS } from '../core/farm.js';
 import { storyNow } from '../core/story.js';
 import {
-  WORLD, BOX, GATES, PLOTS, PLOT_SIZE, plotFront, RACK_Y, rackX, QUEUE_Y, ROAD_Y, ENTRY_X, slotX, COUNTER, SPOTS, ROADS, BUILDINGS, THIEF_ENTRY,
+  WORLD, BOX, GATES, PLOTS, PLOT_SIZE, plotFront, RACK_Y, rackX, QUEUE_Y, ROAD_Y, ENTRY_X, slotX, COUNTER, SPOTS, ROADS, BUILDINGS, THIEF_ENTRY, INTERIOR,
   decorSpots, buildNav, zoneOf, fenceRects, shopWalls, YARDS,
 } from './worldmap.js';
 
@@ -350,9 +350,8 @@ export class WorldScene extends Phaser.Scene {
           plot.objs.push(g, lab, price);
           plot.buy = next && fm.slots.length < MAX_SLOTS;
         } else {
-          const tex = hab.id === 'kolam' ? 'pond' : hab.id === 'kebun' ? 'bed' : 'cage';
-          const base = this.add.image(x, y, tex).setDisplaySize(w, h).setDepth(y - 6);
-          plot.objs.push(base);
+          // tanpa gambar dasar: petak yang sudah tergambar di peta interior dipakai apa adanya
+          plot.noBase = true;
           const lots = fm.slots[plot.slot] || [];
           const used = lots.reduce((n, l) => n + (l.qty || 1), 0);
           const cap = HAB_LEVEL_CAPS[(fm.levels[plot.slot] || 1) - 1];
@@ -364,7 +363,7 @@ export class WorldScene extends Phaser.Scene {
           plot.bar = this.add.graphics().setDepth(y + 30);
           plot.mark = this.add.image(x + w / 2 - 14, y - h / 2 + 6, 'exclaim').setDisplaySize(22, 28).setDepth(y + 40).setVisible(false);
           plot.objs.push(...plot.occs, plot.bar, plot.mark);
-          plot.objs.push(T(this, x - w / 2 + 18, y - h / 2 + 10, `Lv${fm.levels[plot.slot] || 1} · ${used}/${cap}`, 11, '#ffffff', { stroke: '#3b2a1c', strokeThickness: 3 }).setDepth(y + 35));
+          plot.objs.push(T(this, x < INTERIOR.kebun.x + 260 ? x + w / 2 - 40 : x - w / 2 + 40, y - h / 2 + 10, `Lv${fm.levels[plot.slot] || 1} · ${used}/${cap}`, 11, '#ffffff', { stroke: '#3b2a1c', strokeThickness: 3 }).setDepth(y + 35));
           if (!lots.length) {
             const t = T(this, x, y + h / 2 - 8, 'kosong', 11, '#3b2a1c').setDepth(y + 4).setAlpha(0.55);
             plot.objs.push(t);

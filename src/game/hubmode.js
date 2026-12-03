@@ -120,7 +120,7 @@ WorldScene.prototype._fitCamera = function _fitCamera() {
   const w = this.scale.width;
   const h = this.scale.height;
   const R = this._rect ? this._rect() : { x: 0, y: 0, w: WORLD.w, h: WORLD.h };
-  const z = this.place === 'hub' || this.place === 'world' ? Math.max(Math.min(w / VIEW_W, h / VIEW_MIN_H), h / R.h, w / R.w) : Math.max(Math.min(w / VIEW_W, h / VIEW_MIN_H), w / R.w);
+  const z = this.place === 'hub' || this.place === 'world' ? Math.max(Math.min(w / VIEW_W, h / VIEW_MIN_H), h / R.h, w / R.w) : Math.max(w / R.w, Math.min(h / R.h, (w / R.w) * 1.2));
   if (this.place === 'hub' || this.place === 'world') cam.setBounds(R.x, R.y, R.w, R.h); else cam.setBounds(R.x - 3000, R.y - 3000, R.w + 6000, R.h + 6000);
   cam.setZoom(z);
   this.baseZoom = z;

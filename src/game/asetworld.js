@@ -131,7 +131,7 @@ const upd0 = WorldScene.prototype._updatePlots;
 WorldScene.prototype._updatePlots = function _updatePlots(time, force) {
   if (this.habCustom) {
     for (const p of this.plots) {
-      if (p.aw || !p.vis || p.slot === null) continue;
+      if (p.aw || !p.vis || p.slot === null || p.noBase) continue;
       const base = p.objs[0];
       if (!base || !base.texture) continue;
       const im = base.texture.getSourceImage();
