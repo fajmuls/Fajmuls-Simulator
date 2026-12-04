@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { NavGrid } from '../src/game/nav.js';
 import { INT_SPAWN, INT_EXIT, addInteriorNav } from '../src/game/interiors.js';
-import { PLOTS, NAV_W, WORLD, CELL, plotFront, SPOTS, rackX, RACK_Y, ENTRY_X, ROAD_Y, QUEUE_Y, slotX, zoneOf } from '../src/game/worldmap.js';
+import { PLOTS, NAV_W, WORLD, CELL, plotFront, THIEF_ENTRY, SPOTS, rackX, RACK_Y, ENTRY_X, ROAD_Y, QUEUE_Y, slotX, zoneOf } from '../src/game/worldmap.js';
 import { CATEGORIES } from '../src/core/catalog.js';
 
 const pathLen = (p, s) => { let a = s; let L = 0; for (const q of p) { L += Math.hypot(q.x - a.x, q.y - a.y); a = q; } return L; };
@@ -50,6 +50,14 @@ describe('interior tempat', () => {
       const f = plotFront(hab, x, y);
       expect(nav.walkable(f.x, f.y), `${hab} ${x},${y} walkable`).toBe(true);
       expect(reachFrom(INT_SPAWN.kebun, f), `${hab} ${x},${y} reach`).toBe(true);
+    }
+  });
+  it('pencuri dari gerbang kebun bisa sampai ke depan setiap lahan', () => {
+    expect(nav.walkable(THIEF_ENTRY.x - 14, THIEF_ENTRY.y), 'masuk kiri').toBe(true);
+    expect(nav.walkable(THIEF_ENTRY.x + 14, THIEF_ENTRY.y), 'masuk kanan').toBe(true);
+    for (const hab of Object.keys(PLOTS)) for (const [x, y] of PLOTS[hab]) {
+      const f = plotFront(hab, x, y);
+      expect(reachFrom(THIEF_ENTRY, f), `${hab} ${x},${y}`).toBe(true);
     }
   });
   it('depan setiap rak bisa dicapai', () => {
