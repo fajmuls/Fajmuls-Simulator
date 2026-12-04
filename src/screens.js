@@ -23,7 +23,7 @@ P.openFitur = function openFitur() {
       ['⭐', 'Buku Langganan', `${Object.keys(s.regulars).length}/${REGULARS.length} dikenal`, () => this.openLangganan(), this.regularClaimable() || null],
       ['🐾', 'Daftar Hewan', 'Buka spesies baru', () => this.openSpesies(), null],
       ['⭐', 'Bintang', `${starsText(s.stars)} · rep ${s.reputation.toFixed(1)}`, () => this.openBintang(), null],
-      ['🌳', 'Pohon Skill', `${e.skillPointsFree()} poin bebas`, () => this.openSkill(), e.skillPointsFree() > 0 ? e.skillPointsFree() : null],
+      ['🌳', 'Karakter & Skill', `${e.skillPointsFree()} poin bebas`, () => this.openKarakter(), e.skillPointsFree() > 0 ? e.skillPointsFree() : null],
       ['🏬', 'Upgrade & Perluas', `Toko Lv ${s.shopLevel}`, () => this.openUpgrade(), null],
       ['🧪', 'Ramuan', s.stars >= 2 ? `${Object.keys(s.buffs).length} aktif` : '🔒 ★2', () => this.openRamuan(), null],
       ['🧑‍🤝‍🧑', 'Karyawan', `${s.crew.hired.length}/${this.e.crewSlots()} slot`, () => this.openKaryawan(), null],
@@ -83,8 +83,10 @@ P.openBintang = function openBintang() {
   });
 };
 
-// ---------- Pohon Skill ----------
-P.openSkill = function openSkill() {
+// ---------- Pohon Skill (diganti layar Karakter) ----------
+P.openSkill = function openSkill() { return this.openKarakter(); };
+// Layar skill lama dipertahankan hanya sebagai cadangan; semua jalan masuk memakai layar Karakter.
+P.openSkillLama = function openSkillLama() {
   this.openSheet('Skill, Perk & Atribut', () => {
     const e = this.e;
     const tab = this.skillTab || 'skill';

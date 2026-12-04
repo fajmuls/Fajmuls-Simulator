@@ -9,3 +9,7 @@ Format: `- [ ] (dari X ke Y) isi singkat — berkas yang terkena — status`. Pe
 
 ## Dari F ke V
 (kosong)
+
+## 4 Des 2026: AI V mengambil alih perapian UI menu (atas izin pengguna)
+- Layar skill lama tidak lagi dipakai: `openSkill()` kini langsung membuka layar Karakter (`openKarakter`). Menu Fitur dan Menu dock menunjuk ke sana.
+- `src/style.css` mendapat bagian "v13" (papan kayu, tombol mengkilap, ikon menu tidak menimpa teks). AI F: jika menyentuh `style.css`, tambahkan di bawah bagian v13 saja, jangan menimpa.

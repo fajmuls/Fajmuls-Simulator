@@ -638,7 +638,7 @@ export class UI {
         ['langganan', 'Langganan', `${Object.keys(s.regulars).length}/${REGULARS.length} dikenal`, () => this.openLangganan(), this.regularClaimable() || null],
         ['hewan', 'Spesies', 'Buka hewan baru', () => this.openSpesies(), null],
         ['bintang', 'Bintang', starsText(s.stars), () => this.openBintang(), null],
-        ['skill', 'Skill', `${e.skillPointsFree()} poin · ${e.attrPointsFree()} atribut`, () => this.openSkill(), e.skillPointsFree() + e.attrPointsFree() > 0 ? e.skillPointsFree() + e.attrPointsFree() : null],
+        ['skill', 'Karakter', `${e.skillPointsFree()} poin skill`, () => this.openKarakter(), e.skillPointsFree() > 0 ? e.skillPointsFree() : null],
         ['aturan', 'Aturan Jual', `Gudang ${s.farm.animals.length}/${e.animalCap()}`, () => this.openAturan(), null],
         ['peta', 'Dungeon', this.dungeonSummary(), () => this.openDungeon(), null],
         ['hadiah', 'Hadiah', this.hadiahSummary(), () => this.openHadiah(), this.hadiahClaimable() || null],
