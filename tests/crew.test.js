@@ -13,7 +13,7 @@ describe('karyawan v9', () => {
   it('katalog: tiap jenis punya batas jumlah dan satu efek (buff atau pekerjaan)', () => {
     for (const st of STAFF) {
       expect(st.max).toBeGreaterThanOrEqual(1);
-      expect(st.max).toBeLessThanOrEqual(3);
+      expect(st.max).toBeLessThanOrEqual(5);
       expect(!!st.buff !== !!st.job).toBe(true);
       expect(st.mission.goal).toBeGreaterThan(0);
       if (!st.secret) expect(st.license).toBeGreaterThan(0);
@@ -43,7 +43,8 @@ describe('karyawan v9', () => {
     e.state.skills.tim = 5;
     e.hire('satpam');
     e.hire('satpam');
-    expect(() => e.hire('satpam')).toThrow(/maksimal 2/);
+    e.hire('satpam');
+    expect(() => e.hire('satpam')).toThrow(/maksimal 3/);
     expect(e.crewSlots()).toBe(5);
   });
 

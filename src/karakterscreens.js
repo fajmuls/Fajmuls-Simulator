@@ -2,23 +2,20 @@
 // Layar lama (skill pohon + atribut + perk) diganti saat modul ini dimuat.
 import { UI, h, rp } from './ui.js';
 import { spriteEl } from './aset.js';
-import { SKILL_ALL, getSkill } from './core/catalog.js';
+import { SKILL_ALL, SKILL_BRANCHES, getSkill } from './core/catalog.js';
 import * as gear from './core/gear.js';
 
 const P = UI.prototype;
 
-// Jalur skill: 15 skill pohon lama dikelompokkan jadi 3. Skill yang tidak disebut masuk Pengelola.
-const PEDAGANG = ['juragan', 'akuntan', 'ramah', 'viral', 'toko_ramai'];
-const PETERNAK = ['breeder', 'kandang_besar', 'slot_pet', 'kandang_pet', 'pet_kuat'];
+// Jalur skill: 6 cabang pohon dikelompokkan jadi 3 jalur; di tiap jalur skill diurutkan per cabang dan tier.
+const JALUR_BRANCH = { pedagang: ['dagang', 'pemasaran'], peternak: ['pertanian', 'peternakan'], pengelola: ['logistik', 'pemain'] };
 function jalur() {
-  const tree = SKILL_ALL.filter((s) => !s.attr).map((s) => s.id);
-  const ped = PEDAGANG.filter((id) => tree.includes(id));
-  const pet = PETERNAK.filter((id) => tree.includes(id));
-  const rest = tree.filter((id) => !ped.includes(id) && !pet.includes(id));
+  const tree = SKILL_ALL.filter((s) => !s.attr);
+  const pick = (ids) => ids.map((br) => ({ br: SKILL_BRANCHES.find((x) => x.id === br), skills: tree.filter((s) => s.branch === br).sort((x, y) => x.tier - y.tier).map((s) => s.id) }));
   return [
-    { id: 'pedagang', name: 'Pedagang', icon: '🛒', desc: 'Toko, reputasi, pemasaran', skills: ped },
-    { id: 'peternak', name: 'Peternak', icon: '🌱', desc: 'Breeding, kandang, pet', skills: pet },
-    { id: 'pengelola', name: 'Pengelola', icon: '📋', desc: 'Tim, keamanan, pasar', skills: rest },
+    { id: 'pedagang', name: 'Pedagang', icon: '🛒', desc: 'Dagang dan pemasaran', groups: pick(JALUR_BRANCH.pedagang) },
+    { id: 'peternak', name: 'Peternak', icon: '🌱', desc: 'Kebun, kolam, breeding, pet', groups: pick(JALUR_BRANCH.peternak) },
+    { id: 'pengelola', name: 'Pengelola', icon: '📋', desc: 'Tim, keamanan, gerak pemain', groups: pick(JALUR_BRANCH.pengelola) },
   ];
 }
 
@@ -45,14 +42,16 @@ function skillTab(ui) {
       h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:10px;align-items:center' },
         icon || h('span', { style: 'font-size:30px' }, j.icon),
         h('div', { class: 'grow' }, h('b', {}, `Jalur ${j.name}`), h('div', { class: 'sub' }, j.desc))),
-      ...j.skills.map((id) => {
-        const sk = getSkill(id);
-        const rank = e.skillRank(id);
-        const why = e.canLearn(id);
-        return h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:8px;align-items:center;margin-top:6px' },
-          h('div', { class: 'grow' }, h('b', {}, `${sk.name} ${rank}/${sk.max}`), h('div', { class: 'sub' }, sk.desc || ''), why && rank < sk.max ? h('div', { class: 'sub bad' }, why) : null),
-          h('button', { class: 'btn small', disabled: !!why, onClick: () => ui.act(() => e.learnSkill(id), `${sk.name} naik`, 'upgrade') }, rank >= sk.max ? 'Maks' : `+1 · ${e.skillCostNext(id)}`));
-      })));
+      ...j.groups.flatMap((g) => [
+        h('div', { class: 'sub', style: 'margin-top:10px;font-weight:700' }, `${g.br.icon} ${g.br.name}`),
+        ...g.skills.map((id) => {
+          const sk = getSkill(id);
+          const rank = e.skillRank(id);
+          const why = e.canLearn(id);
+          return h('div', { class: 'row', style: `flex-wrap:nowrap;gap:8px;align-items:center;margin-top:6px;padding-left:${(sk.tier - 1) * 6}px` },
+            h('div', { class: 'grow' }, h('b', {}, `${sk.name} ${rank}/${sk.max}`), h('div', { class: 'sub' }, sk.desc || ''), why && rank < sk.max ? h('div', { class: 'sub bad' }, why) : null),
+            h('button', { class: 'btn small', disabled: !!why, onClick: () => ui.act(() => e.learnSkill(id), `${sk.name} naik`, 'upgrade') }, rank >= sk.max ? 'Maks' : `+1 · ${e.skillCostNext(id)}`));
+        })])));
   }
   return out;
 }

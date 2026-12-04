@@ -18,7 +18,7 @@ import * as meta from './meta.js';
 import { planRegulars, onRegularPaid, maxBondLevel, claimRegular } from './regulars.js';
 import { ensureQuests, trackQuests, claimQuest, checkAchievements, claimAchievement } from './goals.js';
 
-export const DAY_LENGTH_SEC = 90; // lama jendela pelanggan datang pada kecepatan 1x
+export const DAY_LENGTH_SEC = 120; // lama jendela pelanggan datang pada kecepatan 1x
 export const STATE_VERSION = 12;
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -387,17 +387,17 @@ export class GameEngine {
     const sk = (id) => s.skills[id] || 0;
     const up = (id) => s.upgrades[id] || 0;
     const bf = (id) => (s.buffs[id] || 0) > 0;
-    const count = P.count * (1 + 0.12 * up('dekorasi')) * (1 + 0.08 * sk('promosi')) * (1 + 0.01 * this.attrLevel('karisma')) * (1 + 0.05 * sk('setia')) * (1 + 0.06 * sk('iklan')) * (bf('pemikat') ? 1.3 : 1) * (1 + crew.crewBuff(this, 'count')) * (1 + 0.1 * up('renovasi')) * ev.count * w2.cityNow(this).count * (1 + 0.03 * w2.pup(this, 'pcust'));
-    const disc = Math.min(0.5, P.disc + 0.025 * sk('tawar') + 0.03 * up('member') + (bf('borong') ? 0.12 : 0));
+    const count = P.count * (1 + 0.12 * up('dekorasi')) * (1 + 0.08 * sk('promosi')) * (1 + 0.01 * this.attrLevel('karisma')) * (1 + 0.05 * sk('setia')) * (1 + 0.06 * sk('iklan')) * (1 + 0.06 * sk('sosmed')) * (1 + 0.1 * sk('selebriti')) * (bf('pemikat') ? 1.3 : 1) * (1 + crew.crewBuff(this, 'count')) * (1 + 0.1 * up('renovasi')) * ev.count * w2.cityNow(this).count * (1 + 0.03 * w2.pup(this, 'pcust'));
+    const disc = Math.min(0.5, P.disc + 0.025 * sk('tawar') + 0.03 * sk('grosir') + 0.03 * up('member') + (bf('borong') ? 0.12 : 0));
     const wtp = P.wtp + 0.03 * sk('harga_prima') + (bf('hartawan') ? 0.15 : 0) + ev.wtp + w2.cityNow(this).wtp;
-    const vip = P.vip * (1 + 0.15 * sk('vipmagnet')) * (bf('vip') ? 2 : 1) * ev.vip;
+    const vip = P.vip * (1 + 0.15 * sk('vipmagnet')) * (1 + 0.2 * sk('vip_klub')) * (bf('vip') ? 2 : 1) * ev.vip;
     const rentCut = Math.min(0.6, P.rent + 0.1 * sk('juragan'));
     const rentBase = Math.round(DAILY_RENT * (1 + 0.6 * (s.shopLevel - 1)) * (1 + 0.25 * (s.stars - 1)));
     const rent = Math.max(0, Math.round(rentBase * (1 - rentCut))) + w2.cityNow(this).rent;
     const repGain = (1 + 0.12 * sk('ramah') + 0.1 * sk('viral') + (bf('sahabat') ? 0.5 : 0));
     const repLoss = Math.max(0.1, 1 - 0.12 * sk('ramah') - (bf('sahabat') ? 0.5 : 0));
-    const payTime = Math.max(0.15, 1 - 0.15 * up('kasir_modern') - 0.12 * sk('kasir_cepat'));
-    const payMul = (1 + 0.05 * sk('lidah_emas') + 0.03 * sk('penjual_ulung') + 0.005 * this.attrLevel('dagang')) * (1 + crew.crewBuff(this, 'price')) * (1 + 0.05 * w2.pup(this, 'pgold'));
+    const payTime = Math.max(0.15, 1 - 0.15 * up('kasir_modern') - 0.12 * sk('kasir_cepat') - 0.08 * sk('tangan_kilat'));
+    const payMul = (1 + 0.05 * sk('lidah_emas') + 0.03 * sk('penjual_ulung') + 0.03 * sk('etalase') + 0.05 * sk('raja_dagang') + 0.005 * this.attrLevel('dagang')) * (1 + crew.crewBuff(this, 'price')) * (1 + 0.05 * w2.pup(this, 'pgold'));
     return { count, disc, wtp, vip, rent, repGain, repLoss, payTime, payMul, event: ev };
   }
 
@@ -457,7 +457,7 @@ export class GameEngine {
   capacity() {
     const s = this.state;
     const shop = SHOP_LEVELS.slice(0, s.shopLevel).reduce((sum, l) => sum + l.capacity, 0);
-    return BASE_CAPACITY + shop + s.upgrades.rak * CAPACITY_PER_RAK + 12 * (s.skills.gudang || 0);
+    return BASE_CAPACITY + shop + s.upgrades.rak * CAPACITY_PER_RAK + 12 * (s.skills.gudang || 0) + 15 * (s.skills.rak_jenjang || 0);
   }
 
   usedCapacity() {
@@ -613,7 +613,7 @@ export class GameEngine {
   }
 
   // Pengali kecepatan jalan karakter (skill Langkah Cepat, +10% per rank).
-  walkMul() { return (1 + 0.1 * (this.state.skills.langkah || 0)) * (1 + 0.02 * this.attrLevel('tangkas')); }
+  walkMul() { return (1 + 0.1 * (this.state.skills.langkah || 0) + 0.08 * (this.state.skills.lincah || 0) + 0.12 * (this.state.skills.sprint || 0)) * (1 + 0.02 * this.attrLevel('tangkas')); }
 
   // Batas kesabaran sisa agar pelayanan masih dihitung cepat (skill Tangan Sigap melonggarkan).
   fastThreshold() { return Math.max(0.15, 0.5 - 0.08 * (this.state.skills.sigap || 0)); }
@@ -867,7 +867,7 @@ export class GameEngine {
     const bibit = (s.buffs.bibit || 0) > 0;
     const duration = Math.max(1, 2 + it.tier - (perawat ? 1 : 0));
     const litter = 1 + (rng() < 0.5 ? 1 : 0) + (it.tier <= 2 ? 1 : 0) + (bibit ? 1 : 0);
-    const upChance = clamp(0.1 + 0.08 * (s.skills.bibit_unggul || 0) + (bibit ? 0.2 : 0) + (perawat ? 0.1 : 0), 0, 0.8);
+    const upChance = clamp(0.1 + 0.08 * (s.skills.bibit_unggul || 0) + 0.06 * (s.skills.anakan_unggul || 0) + (bibit ? 0.2 : 0) + (perawat ? 0.1 : 0), 0, 0.8);
     const offspring = [];
     for (let i = 0; i < litter; i++) offspring.push(Math.min(QUALITIES.length, quality + (rng() < upChance ? 1 : 0)));
     s.breeding.push({ id, itemId, quality, pairCost, fee, ready: s.day + duration, offspring });

@@ -641,3 +641,24 @@ describe('v4: migrasi misi, pencapaian, langganan, tutorial', () => {
     expect(validateState(s)).toContain('Tutorial rusak');
   });
 });
+
+describe('skill tree lanjutan', () => {
+  it('semua skill valid: cabang ada, syarat ada, tier berurutan, tiap cabang punya skill', async () => {
+    const { SKILLS, SKILL_BRANCHES } = await import('../src/core/catalog.js');
+    const ids = new Set(SKILLS.map((s) => s.id));
+    expect(ids.size).toBe(SKILLS.length);
+    for (const b of SKILL_BRANCHES) expect(SKILLS.filter((s) => s.branch === b.id).length).toBeGreaterThanOrEqual(4);
+    for (const s of SKILLS) {
+      expect(SKILL_BRANCHES.some((b) => b.id === s.branch)).toBe(true);
+      if (s.req) { expect(ids.has(s.req)).toBe(true); expect(SKILLS.find((x) => x.id === s.req).tier).toBeLessThan(s.tier); }
+    }
+  });
+  it('skill baru mengubah efek: slot tim elit, kapasitas rak, jalan lincah', () => {
+    const e = new GameEngine(newState(5));
+    const w0 = e.walkMul(); const c0 = e.animalCap(); const s0 = e.crewSlots();
+    e.state.skills.lincah = 3; e.state.skills.rak_jenjang = 2; e.state.skills.tim_elit = 2;
+    expect(e.walkMul()).toBeGreaterThan(w0);
+    expect(e.animalCap()).toBe(c0 + 30);
+    expect(e.crewSlots()).toBe(s0 + 2);
+  });
+});

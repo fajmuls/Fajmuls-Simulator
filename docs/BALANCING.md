@@ -25,3 +25,10 @@ Kekuatan buff pet per rarity tidak diubah.
 ## Belum disetel
 - Pendapatan hari 100+ masih naik cepat; bila terasa mudah, naikkan harga upgrade toko atau tambah sink akhir (properti, dekorasi).
 - Perilaku pemain nyata (waktu menunggu panen, lupa membeli bibit) tidak ada di bot, jadi laju sebenarnya lebih lambat.
+
+## Hari 120 detik, antrean, karyawan, skill (v14)
+- `DAY_LENGTH_SEC` 90 → 120. Jumlah pelanggan per hari tidak diubah, jadi ekonomi per hari sama; pemain punya lebih banyak waktu per pelanggan.
+- Antrean: pelanggan baru ditahan di luar (tidak hilang) selama antrean toko ≥ 7 dan diberi jeda minimal 1 detik antar masuk. Sebelumnya mereka langsung pergi dan dihitung lost, sehingga reputasi turun.
+- Karyawan: skill Manajemen Tim & Manajer Senior max 5 rank (+ Tim Elit 2 rank) → slot sampai 12. Batas per jenis: kasir 5, penjaga 5, pramuniaga 4, perawat 4, lainnya 3.
+- Skill: 15 → 36 simpul (total biaya 457 poin; sebelumnya 166 sehingga poin menganggur). Cabang Pemain dan Kebun & Kolam yang sebelumnya kosong kini terisi. Layar Karakter dikelompokkan per cabang.
+- Panen: jumlah hewan bonus dipotong sesuai sisa kapasitas gudang (sebelumnya bisa melewati batas).

@@ -177,7 +177,7 @@ export const newPolicy = () => ({ sell: {}, obralPct: 0.25, petAuto: {}, petConf
 export const sellMode = (e, rarity) => (e.state.policy && e.state.policy.sell[rarity]) || 'normal';
 
 // Kapasitas gudang hewan: kecil di awal, naik bertahap.
-export const animalCap = (e) => 20 + 40 * ((e.state.shopLevel || 1) - 1) + 30 * (e.state.upgrades.rak || 0) + 10 * (e.state.skills.gudang || 0) + 20 * ((e.state.prestige?.spent?.pgudang) || 0);
+export const animalCap = (e) => 20 + 40 * ((e.state.shopLevel || 1) - 1) + 30 * (e.state.upgrades.rak || 0) + 10 * (e.state.skills.gudang || 0) + 15 * (e.state.skills.rak_jenjang || 0) + 20 * ((e.state.prestige?.spent?.pgudang) || 0);
 export const stockFull = (e) => farmOf(e).animals.length >= animalCap(e);
 
 // ---------- Matematika murni ----------
@@ -227,10 +227,10 @@ export function farmBuffs(e) {
     const p = pets.owned.find((x) => x.id === id);
     if (p) b[getPetKind(p.kind).buff] += petBuffValue(p) * petMul;
   }
-  b.grow += 0.04 * (sk.tumbuh_cepat || 0);
-  b.luck += 0.06 * (sk.mata_elang || 0);
-  b.patience += 0.08 * (sk.sabar || 0);
-  b.tip += 0.08 * (sk.tip_besar || 0);
+  b.grow += 0.04 * (sk.tumbuh_cepat || 0) + 0.05 * (sk.tanah_subur || 0) + 0.08 * (sk.petani_dewa || 0);
+  b.luck += 0.06 * (sk.mata_elang || 0) + 0.05 * (sk.mata_ternak || 0) + 0.04 * (sk.petani_dewa || 0);
+  b.patience += 0.08 * (sk.sabar || 0) + 0.08 * (sk.sambutan || 0);
+  b.tip += 0.08 * (sk.tip_besar || 0) + 0.1 * (sk.senyum_manis || 0);
   const ev = e.eventOf();
   b.tip += ev.tip || 0;
   b.patience += ev.patience || 0;
@@ -251,13 +251,13 @@ export function growMs(e, itemId, feedId) {
 
 export function bibitPrice(e, itemId, day = e.state.day) {
   const it = getItem(itemId);
-  const cut = Math.min(0.75, e.mods().disc + 0.04 * (e.state.skills.bibit_murah || 0));
+  const cut = Math.min(0.75, e.mods().disc + 0.04 * (e.state.skills.bibit_murah || 0) + 0.04 * (e.state.skills.bibit_irit || 0));
   return Math.max(10, Math.round(it.retail * BIBIT_RATE * e._factors(day)[itemId].wf * e.eventOf(day).wholesale * (1 - cut)));
 }
 
 export const feedPrice = (e, feedOrId) => {
   const f = typeof feedOrId === 'string' ? getFeed(feedOrId) : feedOrId;
-  return Math.max(1, Math.round(f.price * (1 - 0.06 * (e.state.skills.pakan_hemat || 0))));
+  return Math.max(1, Math.round(f.price * (1 - Math.min(0.8, 0.06 * ((e.state.skills.pakan_hemat || 0) + (e.state.skills.pakan_organik || 0))))));
 };
 
 export function buyBibit(e, itemId, n) {
@@ -375,7 +375,9 @@ export function harvest(e, slot, k = 0) {
   // hewan bonus: Musim Subur (pasti) + skill Panen Berkah (peluang)
   const bonusRng = mulberry32(hashSeed(e.state.seed, 'bonus', fm.rolls));
   n += e.eventOf().bonus || 0;
-  if (bonusRng() < 0.08 * (e.state.skills.panen_ganda || 0) + e.crewBuff('harvest')) n += 1;
+  if (bonusRng() < 0.08 * (e.state.skills.panen_ganda || 0) + 0.05 * (e.state.skills.panen_raya || 0) + e.crewBuff('harvest')) n += 1;
+  // Gudang tidak boleh melewati kapasitas: hewan bonus dipotong sesuai sisa ruang (minimal 1 hasil panen).
+  n = Math.max(1, Math.min(n, animalCap(e) - fm.animals.length));
   for (let k = 0; k < n; k++) {
     const rng = mulberry32(hashSeed(e.state.seed, 'harvest', fm.rolls));
     fm.rolls += 1;

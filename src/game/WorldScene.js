@@ -22,6 +22,8 @@ const FONT = "'Trebuchet MS','Segoe UI',system-ui,sans-serif";
 const WALK_SPEED = 70;
 const PLAYER_SPEED = 230;
 
+const QUEUE_MAX = 7; // maksimum pelanggan di antrean toko
+const SPAWN_GAP = 1; // jeda minimal (detik game) antar pelanggan masuk, supaya tidak menumpuk
 const rupiah = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
 const NAMES = ['Budi', 'Siti', 'Andi', 'Wati', 'Agus', 'Dewi', 'Hendra', 'Lina', 'Putra', 'Mega', 'Rahmat', 'Nina', 'Fajar', 'Yuni', 'Eko', 'Tari', 'Bagas', 'Sinta', 'Doni', 'Maya', 'Iwan', 'Ratna', 'Joni', 'Citra'];
 const TITLE = { biasa: '', pelit: 'Si ', vip: 'Tuan ', kolektor: 'Kolektor ' };
@@ -40,6 +42,7 @@ export class WorldScene extends Phaser.Scene {
     this.dayActive = false;
     this.closing = false;
     this.clock = 0;
+    this._lastSpawn = -99;
     this.pending = [];
     this.customers = [];
     this.queue = [];
@@ -654,6 +657,7 @@ export class WorldScene extends Phaser.Scene {
     const plan = this.engine.startDay();
     this.pending = plan.slice();
     this.clock = 0;
+    this._lastSpawn = -99;
     this.closing = false;
     this.dayActive = true;
     this.customers = [];
@@ -707,7 +711,8 @@ export class WorldScene extends Phaser.Scene {
     const sdt = Math.min(dt, 0.1) * this.speed;
     if (sdt <= 0) return;
     this.clock += sdt;
-    while (!this.closing && this.pending.length && this.pending[0].spawnAt <= this.clock) this._spawn(this.pending.shift());
+    // Pelanggan baru ditahan di luar selama antrean penuh atau baru saja ada yang masuk (tidak hilang, hanya datang lebih lambat).
+    while (!this.closing && this.pending.length && this.pending[0].spawnAt <= this.clock && this.queue.length < QUEUE_MAX && this.clock - this._lastSpawn >= SPAWN_GAP) { this._spawn(this.pending.shift()); this._lastSpawn = this.clock; }
     if (!this.closing && this.clock >= DAY_LENGTH_SEC && this.pending.length === 0) this.closing = true;
     this._updateThief(sdt, time);
     for (const c of this.customers.slice()) this._updateCustomer(c, sdt, time);
@@ -989,7 +994,7 @@ export class WorldScene extends Phaser.Scene {
       c.tag = T(this, c.x, c.y - 120, `★ ${regularDef(data.regularId)?.name || 'Langganan'}`, 10, '#3b2a1c', { backgroundColor: '#ffd84d', padding: { x: 4, y: 1 } }).setDepth(9400);
     }
     this.customers.push(c);
-    if (this.queue.length >= 7) { this._popup(c.x + 10, c.y - 40, 'Antre penuh', '#ffd0d0'); this._leave(c, false); } else this._routeToQueue(c);
+    if (this.queue.length >= QUEUE_MAX) { this._popup(c.x + 10, c.y - 40, 'Antre penuh', '#ffd0d0'); this._leave(c, false); } else this._routeToQueue(c);
   }
 
   _routeToQueue(c) {
