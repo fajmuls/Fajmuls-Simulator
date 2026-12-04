@@ -59,7 +59,7 @@ export const CUSTOMER_TYPES = [
 ];
 
 // ---------- Reputasi dan bintang ----------
-export const STAR_THRESH = [0, 15, 35, 60, 85]; // reputasi minimum untuk bintang 1..5
+export const STAR_THRESH = [0, 18, 42, 70, 92]; // reputasi minimum untuk bintang 1..5
 export const STAR_POINTS = [0, 2, 4, 7, 10]; // poin skill kumulatif dari bintang
 export const STAR_PERKS = [
   { stars: 1, title: 'Toko Baru', count: 1.0, disc: 0, wtp: 0, vip: 1, rent: 0, unlocks: [], text: ['Mulai dagang: Umpan, Pakan, dan Ikan'] },
@@ -371,3 +371,13 @@ for (const it of ITEMS) {
 }
 for (const lv of SHOP_LEVELS) lv.cost = scaleCost(lv.cost);
 for (const up of UPGRADES) up.costs = up.costs.map(scaleCost);
+
+// ---------- Penyetelan v13: hasil simulasi tools/balance-variants.mjs (varian V10) ----------
+// Pemain otomatis kini menuntaskan toko, lahan, dan spesies di sekitar hari 90-110 (sebelumnya hari 45-60);
+// pemain biasa lebih lambat. Barang mahal dinaikkan, barang awal dibiarkan supaya 10 hari pertama tetap lancar.
+const LATE_SHOP = [1, 1, 1.3, 3, 4];
+SHOP_LEVELS.forEach((lv, i) => { lv.cost = Math.round((lv.cost * LATE_SHOP[i]) / 500) * 500; });
+for (const it of ITEMS) {
+  const k = it.unlockCost >= 100000 ? 2.4 : it.unlockCost >= 30000 ? 1.5 : 1;
+  it.unlockCost = Math.round((it.unlockCost * k) / 500) * 500;
+}

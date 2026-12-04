@@ -16,7 +16,7 @@ export function farmRound(e, clock, { feedUp = true, expand = true } = {}) {
   const s = e.state;
   // kembangkan usaha
   if (expand) {
-    if (s.ledger.balance > 60000 && s.farm.slots.length < 6) attempt(() => e.buySlot(s.farm.slots.length % 2 ? 'kolam' : 'burung'));
+    { const nx = [6000, 15000, 38000, 90000, 210000, 450000, 750000][s.farm.slots.length - 3]; if (nx && s.ledger.balance > nx * 1.6 + 8000) attempt(() => e.buySlot()); }
     for (const it of ITEMS) if (it.unlockCost > 0 && s.ledger.balance > it.unlockCost * 1.5 + 5000) attempt(() => e.unlockSpecies(it.id));
     if (s.ledger.balance > 90000) attempt(() => e.expandShop());
   }

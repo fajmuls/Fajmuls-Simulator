@@ -7,12 +7,12 @@ import { getItem, ITEMS } from './catalog.js';
 // w = bobot peluang (persen), mult = pengali harga, buff = pengali kekuatan pet
 export const RARITIES = [
   { id: 'common', name: 'Common', w: 62, mult: 1, buff: 1, color: '#9ca3af' },
-  { id: 'uncommon', name: 'Uncommon', w: 24, mult: 1.5, buff: 1.5, color: '#4ade80' },
-  { id: 'rare', name: 'Rare', w: 9, mult: 2.5, buff: 2.2, color: '#38bdf8' },
-  { id: 'epic', name: 'Epic', w: 3.5, mult: 4.5, buff: 3.2, color: '#c084fc' },
-  { id: 'legendary', name: 'Legendary', w: 1.2, mult: 9, buff: 4.5, color: '#fbbf24' },
-  { id: 'mythic', name: 'Mythic', w: 0.25, mult: 22, buff: 6.5, color: '#f43f5e' },
-  { id: 'secret', name: 'Secret', w: 0.05, mult: 70, buff: 10, color: '#22d3ee' },
+  { id: 'uncommon', name: 'Uncommon', w: 24, mult: 1.35, buff: 1.5, color: '#4ade80' },
+  { id: 'rare', name: 'Rare', w: 9, mult: 1.9, buff: 2.2, color: '#38bdf8' },
+  { id: 'epic', name: 'Epic', w: 3.5, mult: 2.8, buff: 3.2, color: '#c084fc' },
+  { id: 'legendary', name: 'Legendary', w: 1.2, mult: 4, buff: 4.5, color: '#fbbf24' },
+  { id: 'mythic', name: 'Mythic', w: 0.25, mult: 6, buff: 6.5, color: '#f43f5e' },
+  { id: 'secret', name: 'Secret', w: 0.05, mult: 10, buff: 10, color: '#22d3ee' },
 ];
 export const rarityIdx = (id) => RARITIES.findIndex((r) => r.id === id);
 
@@ -43,7 +43,7 @@ export const feedFits = (f, habId) => !f.hab || f.hab === habId;
 export const GROW_SEC = [45, 70, 100, 140, 200];
 export const BIBIT_RATE = 0.55; // harga bibit = 55% harga jual dasar
 // Harga lahan ke-n (n = jumlah lahan saat membeli). Total 10 lahan: 5 jenis tempat x 2.
-export const SLOT_COSTS = [0, 0, 0, 6000, 15000, 38000, 90000, 210000, 450000, 750000];
+export const SLOT_COSTS = [0, 0, 0, 6000, 15000, 50000, 220000, 700000, 1800000, 3600000];
 export const MAX_SLOTS = SLOT_COSTS.length;
 export const START_SLOTS = 3;
 
