@@ -153,7 +153,8 @@ P.openPet = function openPet() {
           h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:10px' }, svgEl(petArt(p.kind, r.color, petStage(p)), 56, 'bounce'),
             h('div', { class: 'grow' }, h('b', {}, `Terakhir: ${getPetKind(p.kind).name}`), p.autoSold ? h('div', { class: 'sub good' }, `Otomatis terjual ${rp(p.autoSold)}`) : null, h('div', {}, rarTag(r)), h('div', { class: 'sub' }, petEffectText(e, p))))));
       }
-      for (const egg of EGGS) {
+      const eggs = this.petEgg ? EGGS.slice().sort((a, b) => (b.id === this.petEgg) - (a.id === this.petEgg)) : EGGS;
+      for (const egg of eggs) {
         const btn = (n) => h('button', {
           class: `btn small${n > 1 ? '' : ' secondary'}`,
           disabled: bal < egg.price * n || free < n,
@@ -163,7 +164,7 @@ P.openPet = function openPet() {
             if (res && res.pets.length) { this.lastHatch = res.pets[res.pets.length - 1]; this.playGacha(res.pets, egg, res); }
           },
         }, `${n}x · ${rp(egg.price * n)}`);
-        out.push(h('div', { class: 'card' },
+        out.push(h('div', { class: 'card', style: egg.id === this.petEgg ? 'border:2px solid #f5b83d' : '' },
           h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:10px' }, svgEl(eggSVG(egg), 40),
             h('div', { class: 'grow' }, h('b', {}, egg.name), h('div', { class: 'sub' }, `Isi: salah satu dari ${PET_KINDS.length} jenis pet`))),
           h('div', { class: 'row', style: 'gap:8px' }, btn(1), btn(10)),

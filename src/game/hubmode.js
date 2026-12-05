@@ -177,6 +177,7 @@ WorldScene.prototype.setPlace = function setPlace(place, spawn, instant = false)
   this._clampCam();
   this.cameras.main.centerOn(this.camPos.x, this.camPos.y);
   this._syncPlaceBtn();
+  this.hooks.onPlace?.(place);
   if (!instant) this._zoneT = 0;
 };
 
@@ -359,7 +360,7 @@ WorldScene.prototype._onTap = function _onTap(x, y) {
   if (hs) {
     const R = this._rect();
     const hit = hs.find((h) => inRect(x, y, [R.x + h.r[0] * IW, h.r[1] * IH, (h.r[2] - h.r[0]) * IW, (h.r[3] - h.r[1]) * IH]));
-    if (hit) { this._goTo(R.x + hit.go[0] * IW, hit.go[1] * IH, () => this.hooks.onTapBuilding?.(hit.act)); return; }
+    if (hit) { this._goTo(R.x + hit.go[0] * IW, hit.go[1] * IH, () => this.hooks.onTapBuilding?.(hit.act, hit.egg ? { egg: hit.egg } : undefined)); return; }
     if (inRect(x, y, [R.x, R.y, R.w, R.h])) this._goTo(x, y);
     return;
   }

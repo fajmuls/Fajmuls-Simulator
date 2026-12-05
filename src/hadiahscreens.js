@@ -41,7 +41,7 @@ P.openHadiah = function openHadiah() {
   });
 };
 
-const claimBtn = (ui, label, fn, msg) => h('button', { class: 'btn small', onClick: () => { ui.act(fn, msg, 'coin'); ui.rerender(); } }, label);
+const claimBtn = (ui, label, fn, msg) => h('button', { class: 'btn small', onClick: () => { ui.act(fn, msg, 'reward'); ui.rerender(); } }, label);
 
 P._tabLogin = function _tabLogin() {
   const e = this.e;

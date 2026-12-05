@@ -36,9 +36,9 @@ P.tapPlot = function tapPlot({ slot, hab: habId, buy }) {
   return this.openPlot(slot);
 };
 
-P.tapBuilding = function tapBuilding(id) {
+P.tapBuilding = function tapBuilding(id, opts) {
   if (id === 'pasar') return this.openPasar();
-  if (id === 'pet') return this.openPet();
+  if (id === 'pet') { this.petEgg = opts?.egg || null; if (opts?.egg) this.petTab = 'telur'; return this.openPet(); }
   if (id === 'kantor') return this.openMenu();
   if (id === 'npc') return this.openNpc();
   return null;
@@ -228,7 +228,27 @@ P.playHarvest = function playHarvest(a) {
 };
 
 // ---------- Pasar ----------
+// Catatan belanja: kunjungan terakhir disimpan supaya bisa diulang dengan satu tombol.
+const pasarRec = (ui, kind, id, n) => {
+  const acc = (ui._pasarAcc ||= []);
+  const row = acc.find((x) => x.kind === kind && x.id === id);
+  if (row) row.n += n; else acc.push({ kind, id, n });
+};
+P.repeatLastBuy = function repeatLastBuy() {
+  const e = this.e;
+  const list = e.state.meta?.prevBuy || [];
+  let ok = 0; let fail = 0;
+  for (const r of list) {
+    try { if (r.kind === 'bibit') e.buyBibit(r.id, r.n); else e.buyFeed(r.id, r.n); ok += 1; } catch { fail += 1; }
+  }
+  toast(fail ? `Belanja diulang ${ok} jenis, ${fail} gagal (uang atau level kurang)` : `Belanja terakhir diulang (${ok} jenis)`, fail ? 'err' : 'ok');
+  audio.play(ok ? 'buy' : 'err');
+  this.rerender();
+};
+
 P.openPasar = function openPasar() {
+  if (this._pasarAcc?.length) (this.e.state.meta ||= {}).prevBuy = this._pasarAcc;
+  this._pasarAcc = [];
   this.pasarTab ||= 'hewan';
   this.openSheet('Pasar', () => {
     const e = this.e;
@@ -240,6 +260,8 @@ P.openPasar = function openPasar() {
     const qty = (k) => h('div', { class: 'qrow' }, [1, 5, 10].map((n) => h('button', { class: `qbtn${q(k) === n ? ' on' : ''}`, onClick: () => { this.pasarQty[k] = n; this.rerender(); } }, `×${n}`)));
     const out = [this.chips([{ id: 'hewan', label: '🐟 Hewan' }, { id: 'pakan', label: '🌾 Pakan' }, { id: 'lisensi', label: '📜 Lisensi' }], this.pasarTab, (id) => { this.pasarTab = id; this.rerender(); }),
       h('div', { class: 'sub' }, `Kas ${rp(bal)}${this.pasarTab === 'hewan' ? '. Harga bibit berubah tiap hari.' : ''}`)];
+    const prev = e.state.meta?.prevBuy;
+    if (prev?.length) out.push(h('button', { class: 'btn small secondary', onClick: () => this.repeatLastBuy() }, `↻ Ulangi belanja terakhir (${prev.length} jenis)`));
 
     if (this.pasarTab === 'hewan') {
       for (const it of e.unlockedItems()) {
@@ -251,7 +273,7 @@ P.openPasar = function openPasar() {
           h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:8px' }, svgEl(animalSVG(it), 34),
             h('div', { class: 'grow' }, h('b', {}, it.name), h('div', { class: 'sub' }, `punya ${fm.bibit[it.id] || 0} · tumbuh ${mmss(GROW_SEC[it.tier - 1] * 1000)}`)),
             h('div', { style: 'text-align:right' }, h('div', { class: 'price' }, rp(price)), h('div', { class: `sub ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}` }, diff === 0 ? 'normal' : `${diff > 0 ? '▲' : '▼'} ${Math.abs(Math.round((diff / base) * 100))}%`))),
-          h('div', { class: 'row', style: 'flex-wrap:nowrap' }, qty(k), h('button', { class: 'btn small grow', disabled: bal < price * q(k), onClick: () => this.act(() => e.buyBibit(it.id, q(k)), `Beli ${q(k)} bibit ${it.name}`, 'buy') }, `Beli ${q(k)} · ${rp(price * q(k))}`))));
+          h('div', { class: 'row', style: 'flex-wrap:nowrap' }, qty(k), h('button', { class: 'btn small grow', disabled: bal < price * q(k), onClick: () => this.act(() => { const r = e.buyBibit(it.id, q(k)); pasarRec(this, 'bibit', it.id, q(k)); return r; }, `Beli ${q(k)} bibit ${it.name}`, 'buy') }, `Beli ${q(k)} · ${rp(price * q(k))}`))));
       }
     } else if (this.pasarTab === 'pakan') {
       out.push(h('div', { class: 'sub' }, 'Pakan mahal dibuka bertahap menurut level toko. Makin bagus pakannya, makin besar peluang rarity tinggi, ukuran, dan kecepatan tumbuh.'));
@@ -262,7 +284,7 @@ P.openPasar = function openPasar() {
           h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:8px' }, svgEl(feedSVG(f), 34, open ? '' : 'locked'),
             h('div', { class: 'grow' }, h('b', {}, f.name), h('div', { class: 'sub' }, open ? `punya ${fm.feeds[f.id] || 0} · tumbuh ${Math.round(f.speed * 100)}% lebih cepat · ≈ ${expectedMult(f.luck).toFixed(2)}×` : `🔒 Dibuka di Toko Lv ${f.needShop}`)),
             h('span', { class: 'price' }, rp(feedPrice(e, f)))),
-          open ? [oddsBar(f.luck), h('div', { class: 'row', style: 'flex-wrap:nowrap' }, qty(k), h('button', { class: 'btn small grow', disabled: bal < feedPrice(e, f) * q(k), onClick: () => this.act(() => e.buyFeed(f.id, q(k)), `Beli ${q(k)} ${f.name}`, 'buy') }, `Beli ${q(k)} · ${rp(feedPrice(e, f) * q(k))}`))] : null));
+          open ? [oddsBar(f.luck), h('div', { class: 'row', style: 'flex-wrap:nowrap' }, qty(k), h('button', { class: 'btn small grow', disabled: bal < feedPrice(e, f) * q(k), onClick: () => this.act(() => { const r = e.buyFeed(f.id, q(k)); pasarRec(this, 'feed', f.id, q(k)); return r; }, `Beli ${q(k)} ${f.name}`, 'buy') }, `Beli ${q(k)} · ${rp(feedPrice(e, f) * q(k))}`))] : null));
       }
     } else {
       out.push(h('div', { class: 'sub' }, 'Lisensi membuka spesies baru. Jenis tier rendah murah, tier tinggi mahal.'));

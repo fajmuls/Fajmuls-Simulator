@@ -117,8 +117,10 @@ async function boot() {
     onTick: (tick) => ui.refreshHud(tick),
     onHub: (hub) => ui.setHub(hub),
     onTapPlot: (info) => ui.tapPlot(info),
-    onTapBuilding: (id) => ui.tapBuilding(id),
+    onTapBuilding: (id, opts) => ui.tapBuilding(id, opts),
+    onPlace: (place) => { try { audio.setTrack?.(place === 'toko' ? 'toko' : 'menu'); } catch { /* abaikan */ } },
     onThief: (info) => {
+      if (info.phase === 'arrive') audio.play('notif');
       if (info.phase === 'arrive') toast(info.caught ? 'Pencuri menyelinap ke kolam, tapi satpam berjaga' : 'Ada pencuri menuju lahanmu!', info.caught ? 'ok' : 'err');
       else if (info.phase === 'caught') toast('Satpam mengusir pencuri. Tidak ada yang hilang', 'ok');
       else if (info.phase === 'stolen') toast('Pencuri berhasil mengambil seekor hewan. Sewa satpam untuk menjaga kolam', 'err');

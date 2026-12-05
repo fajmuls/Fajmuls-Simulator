@@ -495,7 +495,7 @@ P.openMisi = function openMisi() {
         h('div', { class: 'meter' }, h('i', { style: `width:${Math.min(100, (x.prog / x.goal) * 100)}%` })),
         h('div', { class: 'row', style: 'justify-content:space-between' },
           h('span', { class: 'sub' }, `Hadiah: ${rewardText(x.reward)}`),
-          h('button', { class: 'btn small', disabled: !done || x.claimed, onClick: () => this.act(() => e.claimQuest(scope, i), (r) => `Hadiah ${rewardText(r)}${r.chest ? ` + peti ${rp(r.chest)}!` : ''}`, 'star') }, x.claimed ? 'Selesai' : done ? 'Ambil' : 'Belum')));
+          h('button', { class: 'btn small', disabled: !done || x.claimed, onClick: () => this.act(() => e.claimQuest(scope, i), (r) => `Hadiah ${rewardText(r)}${r.chest ? ` + peti ${rp(r.chest)}!` : ''}`, 'reward') }, x.claimed ? 'Selesai' : done ? 'Ambil' : 'Belum')));
     };
     if (this.misiTab === 'daily') {
       out.push(h('div', { class: 'sub' }, `Hari ${s.day}. Misi harian diganti tiap hari baru. Misi yang selesai tapi lupa diambil dibayar otomatis.`));
@@ -517,7 +517,7 @@ P.openMisi = function openMisi() {
           h('div', { class: 'sub' }, a.desc),
           st ? h('div', { class: 'row', style: 'justify-content:space-between' },
             h('span', { class: 'sub' }, `Hadiah: ${rewardText(a.reward)}`),
-            h('button', { class: 'btn small', disabled: st.claimed, onClick: () => this.act(() => e.claimAchievement(a.id), (r) => `Hadiah ${rewardText(r)}`, 'star') }, st.claimed ? 'Diambil' : 'Ambil')) : null));
+            h('button', { class: 'btn small', disabled: st.claimed, onClick: () => this.act(() => e.claimAchievement(a.id), (r) => `Hadiah ${rewardText(r)}`, 'reward') }, st.claimed ? 'Diambil' : 'Ambil')) : null));
       }
     }
     return out;
@@ -556,7 +556,7 @@ P.openLangganan = function openLangganan() {
         h('div', { class: 'meter' }, h('i', { style: `width:${nt ? Math.min(100, ((st.bond - base) / (nt - base)) * 100) : 100}%` })),
         h('div', { class: 'sub' }, nt ? `Kedekatan ${st.bond}/${nt}` : `Kedekatan ${st.bond} (maks)`),
         LEVEL_PERKS[lvl - 1] ? h('div', { class: 'sub' }, `✨ ${LEVEL_PERKS[lvl - 1]}`) : null,
-        canClaim ? h('button', { class: 'btn small', onClick: () => this.act(() => e.claimRegular(r.id), (x) => `Hadiah ${rewardText(x)}`, 'star') }, `Ambil hadiah Lv ${claimedLv + 1}: ${rewardText(LEVEL_REWARDS[claimedLv + 1])}`) : null));
+        canClaim ? h('button', { class: 'btn small', onClick: () => this.act(() => e.claimRegular(r.id), (x) => `Hadiah ${rewardText(x)}`, 'reward') }, `Ambil hadiah Lv ${claimedLv + 1}: ${rewardText(LEVEL_REWARDS[claimedLv + 1])}`) : null));
     }
     return out;
   });

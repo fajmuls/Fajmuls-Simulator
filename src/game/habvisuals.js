@@ -171,7 +171,7 @@ function installGuards(scene) {
   setInterval(() => {
     try {
       const s = scene.engine.state;
-      const t = s.rpg && s.rpg.run ? 'petualangan' : scene.dayActive ? 'toko' : 'menu';
+      const t = s.rpg && s.rpg.run ? 'petualangan' : scene.dayActive || scene.place === 'toko' ? 'toko' : 'menu';
       if (audio.setTrack) audio.setTrack(t);
     } catch (err) { /* abaikan */ }
   }, 1000);

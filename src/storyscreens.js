@@ -61,7 +61,7 @@ P.openNpc = function openNpc() {
 
 P.claimStoryUI = function claimStoryUI() {
   let r = null;
-  this.act(() => { r = this.e.claimStory(); return r; }, null, 'star');
+  this.act(() => { r = this.e.claimStory(); return r; }, null, 'reward');
   if (r) {
     toast(`Hadiah: ${rewardText(r)}`, 'ok');
     this.ctx.scene()?.refreshNpc?.();
