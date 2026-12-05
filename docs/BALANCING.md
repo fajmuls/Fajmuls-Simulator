@@ -32,3 +32,4 @@ Kekuatan buff pet per rarity tidak diubah.
 - Karyawan: skill Manajemen Tim & Manajer Senior max 5 rank (+ Tim Elit 2 rank) → slot sampai 12. Batas per jenis: kasir 5, penjaga 5, pramuniaga 4, perawat 4, lainnya 3.
 - Skill: 15 → 36 simpul (total biaya 457 poin; sebelumnya 166 sehingga poin menganggur). Cabang Pemain dan Kebun & Kolam yang sebelumnya kosong kini terisi. Layar Karakter dikelompokkan per cabang.
 - Panen: jumlah hewan bonus dipotong sesuai sisa kapasitas gudang (sebelumnya bisa melewati batas).
+- Simulasi dengan bot menghabiskan poin skill (`SKILLS=1 node tools/balance.mjs 120 2`): kas hari 120 ≈ 8,9 jt vs 9,4 jt tanpa skill, jadi skill baru tidak merusak ekonomi (selisih dalam kisaran noise antar-hari).

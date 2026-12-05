@@ -5,8 +5,12 @@ import { makeClock, farmRound, serveDay } from '../tests/farmbot.js';
 const days = Number(process.argv[2] || 40), seed = Number(process.argv[3] || 1);
 const e = new GameEngine(newState(seed)); const clock = makeClock(e);
 const rows = [];
+const withSkills = process.env.SKILLS === '1'; // bot ikut menghabiskan poin skill (termurah dulu)
+import { SKILLS } from '../src/core/catalog.js';
+const spend = () => { for (let k = 0; k < 40; k++) { const c = SKILLS.filter((x) => !e.canLearn(x.id)).sort((a, b) => e.skillCostNext(a.id) - e.skillCostNext(b.id))[0]; if (!c) break; e.learnSkill(c.id); } };
 for (let d = 1; d <= days; d++) {
   for (let r = 0; r < 3; r++) farmRound(e, clock);
+  if (withSkills) spend();
   const before = e.state.ledger.balance;
   const sm = serveDay(e);
   rows.push({ d, cash: e.state.ledger.balance, rev: Math.round(sm.revenue ?? 0), cust: sm.customers, served: sm.served, lost: sm.lost, rent: sm.rent ?? '', stars: e.state.stars, rep: +e.state.reputation.toFixed(1), animals: e.state.farm.animals.length, slots: e.state.farm.slots.length, arrears: e.state.arrears });
