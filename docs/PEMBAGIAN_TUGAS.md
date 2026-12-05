@@ -1,5 +1,7 @@
 # Pembagian tugas dua AI (3 Des 2026)
 
+> **UPDATE 5 Des 2026: pembagian ini dicabut.** Pemilik proyek memutuskan AI F tidak dipakai lagi; AI V (sesi ini) mengerjakan SEMUA berkas dan semua daftar pekerjaan (V maupun F). Aturan kepemilikan berkas di bawah tidak berlaku lagi. Tetap berlaku: `git pull --rebase` sebelum kerja, tes hijau sebelum push, commit kecil diawali `[V]`.
+
 Dua AI mengerjakan repo yang sama (`fajmuls/Fajmuls-Simulator`, cabang `main`). Supaya tidak saling timpa, pekerjaan dibagi per **berkas yang dimiliki**, bukan per topik. Dokumen ini menggantikan bagian "Pembagian" di `DUNGEON_DAN_SINKRONISASI.md` untuk pekerjaan baru.
 
 - **AI V (Visual/Dunia)** = sesi yang membangun hub, interior, animasi, dan peta.
