@@ -4,6 +4,7 @@ import {
 import { DAY_LENGTH_SEC } from './core/engine.js';
 import { auditLedger } from './core/ledger.js';
 import { audio } from './audio.js';
+import { notifSupported, notifOn, setNotif } from './notif.js';
 import { ACHIEVEMENTS } from './core/goals.js';
 import { RARITIES, rarityIdx, animalValue, sizeLabel } from './core/farm.js';
 import { animalSVG, uiIconSVG, svgEl } from './art.svg.js';
@@ -218,8 +219,8 @@ export class UI {
       { el: () => this.tabs.pasar, title: '1. Belanja di Pasar', text: 'Beli bibit atau anak hewan dan pakan. Pakan mahal membuat hewan lebih besar dan lebih mungkin langka.' },
       { el: () => this.tabs.kebun, title: '2. Tanam di Kebun', text: 'Ketuk lahan kosong, pilih bibit, jumlah, dan pakan, lalu tunggu tumbuh. Saat tanda seru muncul, ketuk lahan itu untuk panen. Hewan disimpan di gudang; bila penuh, panen tertahan.' },
       { el: () => this.tabs.pet, title: '3. Pet', text: 'Tetaskan telur untuk mendapat pet. Pet yang dipasang menemanimu di toko dan memberi buff.' },
-      { el: () => this.goBtn, title: '4. Buka toko dan layani', text: 'Pelanggan antre membawa pesanan di atas kepala. Ketuk rak untuk mengambil hewan yang tepat, lalu ketuk pelanggan untuk menyerahkan. Cepat melayani berarti tip.' },
-      { el: () => this.tabs.menu, title: '5. Menu', text: 'Karyawan (bisa memanen dan melayani otomatis), Skill dan Perk, Aturan Jual (jual murah per kelangkaan), Upgrade, Bank, dan Pengaturan ada di sini.' },
+      { el: () => this.goBtn, title: '4. Buka toko dan layani', text: 'Pelanggan antre membawa pesanan di atas kepala. Ketuk rak untuk mengambil hewan yang tepat, lalu ketuk pelanggan untuk menyerahkan. Cepat melayani berarti tip. Antrean maksimal 7 orang; sisanya menunggu di luar sampai ada tempat.' },
+      { el: () => this.tabs.menu, title: '5. Menu', text: 'Karyawan (bisa memanen dan melayani otomatis), Karakter (Skill, Perlengkapan, Pet), Aturan Jual (jual murah per kelangkaan), Upgrade, Bank, dan Pengaturan ada di sini.' },
       { el: () => this.fStory, title: '6. Cerita dan misi', text: 'Ketuk tombol ini atau Pak Pasar untuk melanjutkan cerita. Misi harian memberi hadiah tambahan. Tombol Back di HP menutup panel; game tersimpan otomatis.' },
     ];
   }
@@ -597,6 +598,7 @@ export class UI {
           !lost && !summary.chased ? null : (e.crewCount('satpam') ? null : h('div', { class: 'sub' }, 'Sewa Satpam di Menu > Karyawan untuk menjaga kolam.'))));
       }
       const hints = [];
+      if (summary.crewWork && (summary.crewWork.panen || summary.crewWork.tanam)) hints.push(`🧑‍🌾 Penjaga Stok: panen ${summary.crewWork.hewan} hewan dari ${summary.crewWork.panen} lahan, menanam ${summary.crewWork.tanam} bibit`);
       const ready = e.state.farm.slots.filter((_, i) => e.spotReady(i) > 0).length;
       if (ready) hints.push(`🌱 ${ready} kolam siap dipanen`);
       hints.push(`Hewan di kandang: ${e.state.farm.animals.length}`);
@@ -683,6 +685,7 @@ export class UI {
         h('div', { class: 'card' }, h('b', {}, 'Tampilan'),
           h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: getA11y().big, onChange: (ev) => setA11y({ big: ev.target.checked }) }), 'Huruf besar'),
           h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: getA11y().contrast, onChange: (ev) => setA11y({ contrast: ev.target.checked }) }), 'Kontras tinggi'),
+          notifSupported() ? h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: notifOn(), onChange: async (ev) => { const on = await setNotif(ev.target.checked); ev.target.checked = on; toast(on ? 'Notifikasi panen aktif (saat aplikasi di latar belakang)' : 'Notifikasi panen mati', on ? 'ok' : ''); } }), h('span', {}, 'Notifikasi panen siap')) : null,
           h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: getA11y().eco, onChange: (ev) => { setA11y({ eco: ev.target.checked }); toast('Mode hemat berlaku setelah aplikasi dimuat ulang', 'ok'); } }), 'Mode hemat baterai (30 FPS, gambar lebih ringan)'),
           installEvt ? h('button', { class: 'btn secondary small', onClick: async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; this.rerender(); } }, 'Pasang aplikasi di layar utama') : h('div', { class: 'sub' }, 'Untuk memasang: gunakan menu browser "Tambahkan ke layar utama".'),
           h('button', { class: 'btn secondary small', onClick: () => { this.e.state.tutorial = { step: 0, done: false }; this.closeModal(); this.startTutorial(); } }, 'Ulangi tutorial')),
@@ -707,7 +710,7 @@ export class UI {
           h('button', { class: 'btn danger', disabled: e.state.phase === 'open', onClick: () => {
             this.ask('Hapus progres dan mulai game baru? Ini tidak bisa dibatalkan.', () => { this.ctx.newGame(); this.closeModal(); }, { yes: 'Hapus semua', danger: true });
           } }, 'Mulai game baru')),
-        h('div', { class: 'sub', style: 'text-align:center' }, `Pasar Satwa · v10 · 1 hari = ${DAY_LENGTH_SEC}s pada 1x`),
+        h('div', { class: 'sub', style: 'text-align:center' }, `Pasar Satwa · v14 · 1 hari = ${DAY_LENGTH_SEC}s pada 1x`),
       ];
     });
   }

@@ -1381,7 +1381,9 @@ export class GameEngine {
       arrears: s.arrears,
       cashFlow: byType,
       restock: this.lastRestock,
+      crewWork: this.crewLog || null,
     };
+    this.crewLog = null;
     s.history.push(summary);
     if (s.history.length > 30) s.history.shift();
 

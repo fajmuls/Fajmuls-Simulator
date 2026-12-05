@@ -56,7 +56,7 @@ P.openBuyPlot = function openBuyPlot(habId) {
     const have = fm.habs.filter((x) => x === habId).length;
     const bal = e.state.ledger.balance;
     return [
-      h('div', { class: 'card hero' }, h('b', {}, H.name), h('div', { class: 'sub' }, `Sekarang ${have} dari maksimal ${H.max}. Lahan baru memperbanyak hewan yang bisa dipanen bersamaan.`)),
+      h('div', { class: 'card hero' }, h('b', {}, H.name), h('div', { class: 'sub' }, `Sekarang ${have} dari maksimal ${H.max}. Lahan baru memperbanyak hewan yang bisa dipanen bersamaan.`), h('div', { class: 'sub' }, `Ini lahan ke-${fm.slots.length + 1} dari ${MAX_SLOTS}. Harga mengikuti jumlah SEMUA lahan, bukan jenis habitat${SLOT_COSTS[fm.slots.length + 1] ? `; lahan berikutnya ${rp(SLOT_COSTS[fm.slots.length + 1])}` : ''}.`)),
       h('div', { class: 'card' },
         h('div', { class: 'card-top' }, h('b', {}, 'Biaya'), h('span', { class: 'price' }, cost ? rp(cost) : 'Gratis')),
         h('div', { class: 'sub' }, `Kas kamu ${rp(bal)}`),

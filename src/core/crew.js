@@ -182,8 +182,10 @@ export function keeperPlan(e, busy = new Set()) {
 }
 
 export function keeperPerform(e, plan) {
-  if (plan.type === 'panen') return { type: 'panen', animals: farm.harvestSpot(e, plan.slot) };
+  const log = (e.crewLog ||= { panen: 0, hewan: 0, tanam: 0 });
+  if (plan.type === 'panen') { const animals = farm.harvestSpot(e, plan.slot); log.panen += 1; log.hewan += animals.length; return { type: 'panen', animals }; }
   if (plan.buy > 0) farm.buyBibit(e, plan.itemId, plan.buy);
   farm.plant(e, plan.slot, plan.itemId, plan.feed, plan.qty);
+  log.tanam += plan.qty;
   return { type: 'tanam', itemId: plan.itemId, qty: plan.qty };
 }

@@ -14,6 +14,7 @@ import './worldscreens.js';
 import './hadiahscreens.js';
 import './dungeonscreens.js';
 import { audio } from './audio.js';
+import { initNotif } from './notif.js';
 import { probeAssets } from './aset.js';
 
 const loadStart = performance.now();
@@ -103,6 +104,7 @@ async function boot() {
   document.addEventListener('click', (ev) => { if (ev.target.closest?.('button, .chip, .tile') && !ev.target.closest('.qbtn')) audio.play('click'); });
   document.addEventListener('visibilitychange', () => { audio.suspend(document.hidden); if (document.hidden) persist(); });
   window.addEventListener('pagehide', () => persist());
+  initNotif(engine);
 
   const world = new WorldScene(engine, {
     onProgress: (v) => setProgress(v),
